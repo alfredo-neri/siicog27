@@ -1,0 +1,187 @@
+/* =========================================================================
+   SIICOG · Modo oscuro
+   Lo elige cada usuario con el boton de la barra superior y se guarda en su navegador
+   (localStorage "sg-modo"). Se aplica con data-sg-modo="oscuro" en <html>, solo en las vistas que lo
+   habilitan con <ui:param name="sgModoOscuro" value="true" /> (ver layout.xhtml).
+
+   Funciona con todos los temas del panel Apariencia, tambien el personalizado: los tonos oscuros se
+   derivan con color-mix() de las variables del tema (--marino, --marino-400, --cian...).
+   Reglas de la paleta en modo oscuro:
+   - --marino pasa a ser el principal "elevado" (mas claro), porque es el relleno de botones, del paginador
+     y de la opcion activa del menu: el original casi no se distingue del fondo. El texto sigue en blanco.
+   - La barra superior y la bienvenida usan --marino-800, el tono oscuro del tema.
+   - El texto con color de marca usa --fg-marca / --fg-acento (siicog.css y theme.css las usan con la
+     variable de siempre como respaldo, asi que en modo claro no cambia nada).
+   - Los tintes claros (--marino-50, --cian-50, --ok-bg...) pasan a mezclas del color con la superficie.
+   ========================================================================= */
+html[data-sg-modo="oscuro"]{
+  color-scheme:dark;
+
+  /* superficies: casi negras con un poco del color principal del tema */
+  --bg:color-mix(in srgb,var(--marino-800) 45%,#07090C);
+  --surface:color-mix(in srgb,var(--marino-800) 35%,#12161C);
+  --surface-2:color-mix(in srgb,var(--marino-800) 35%,#191E25);
+  --hover:color-mix(in srgb,var(--marino-400) 10%,var(--surface));
+  --border:color-mix(in srgb,var(--marino-400) 22%,#2A3039);
+  --borde-campo:color-mix(in srgb,var(--marino-400) 28%,#353C46);
+  --disabled:#66717D;
+  --text:#E4E9EE;
+  --muted:#A1ADB8;
+
+  /* texto con color de marca sobre superficies oscuras */
+  --fg-marca:color-mix(in srgb,var(--marino-400) 30%,#E4E9EE);
+  --fg-acento:var(--cian-400);
+
+  /* principal elevado (rellenos con texto blanco). Con --marino-400 el texto blanco queda >= 4.5:1 y el
+     boton se distingue de la superficie (>= 3:1) en Institucional, Guinda y Grafito; Bosque, abajo. */
+  --marino:var(--marino-400);
+  /* hover y activo (theme.css): un poco mas oscuros, para no perder contraste con el texto blanco */
+  --marino-600:color-mix(in srgb,var(--marino-800) 14%,var(--marino-400));
+  --marino-700:color-mix(in srgb,var(--marino-800) 24%,var(--marino-400));
+
+  /* tintes: fondos de hover, seleccion, chips e iconos */
+  --marino-50:color-mix(in srgb,var(--marino-400) 18%,var(--surface));
+  --cian-50:color-mix(in srgb,var(--cian) 16%,var(--surface));
+  --acero-50:color-mix(in srgb,var(--acero) 20%,var(--surface));
+
+  /* estados */
+  --ok:#4CC596; --ok-bg:color-mix(in srgb,#4CC596 15%,var(--surface));
+  --bad:#F07575; --bad-bg:color-mix(in srgb,#F07575 15%,var(--surface));
+  --warn:#E6AE48; --warn-bg:color-mix(in srgb,#E6AE48 14%,var(--surface));
+  --info:#6CC4EC; --info-bg:color-mix(in srgb,#6CC4EC 14%,var(--surface));
+
+  /* Vistas: colores fijos de difem26 convertidos por herramientas/tema/modo_oscuro_vistas.py a
+     var(--osc-..., <color original>). Solo existen aqui; en modo claro se usa el color original. */
+  --osc-rojo:var(--bad);
+  --osc-verde:var(--ok);
+  --osc-negro:var(--text);
+  --osc-azul:#8DB8E2;
+  --osc-oliva:#BFC97E;
+  --osc-ambar:var(--warn);
+  --osc-gris:var(--surface-2);
+  --osc-borde:var(--border);
+  --osc-fondo-verde:var(--ok-bg);
+  --osc-fondo-azul:color-mix(in srgb,#8DB8E2 14%,var(--surface));
+  --osc-fondo-oliva:color-mix(in srgb,#BFC97E 14%,var(--surface));
+  --osc-fondo-ambar:var(--warn-bg);
+  --osc-fondo-rojo:var(--bad-bg);
+}
+
+/* Bosque: su --marino-400 es claro y el texto blanco quedaria en 4.3:1; un poco mas oscuro da 4.9:1 */
+html[data-sg-modo="oscuro"][data-sg-tema="bosque"]{--marino:color-mix(in srgb,var(--marino-800) 10%,var(--marino-400))}
+
+/* ---------- Marco ---------- */
+html[data-sg-modo="oscuro"] .sg-top{background:var(--marino-800);border-bottom:1px solid var(--border)}
+html[data-sg-modo="oscuro"] .sg-burger:hover,
+html[data-sg-modo="oscuro"] .sg-user:hover{background:color-mix(in srgb,#fff 8%,transparent)}
+/* la placa de logos se queda blanca: los logos institucionales son sobre fondo blanco */
+html[data-sg-modo="oscuro"] .sg-plate{background:#fff}
+html[data-sg-modo="oscuro"] .sg-side{background:var(--surface)}
+html[data-sg-modo="oscuro"] .sg-nav.on .pi{color:#fff}
+
+/* ---------- Inicio ---------- */
+html[data-sg-modo="oscuro"] .sg-welcome{background:var(--marino-800);box-shadow:inset 0 0 0 1px var(--border)}
+html[data-sg-modo="oscuro"] .sg-tag{background:var(--marino-800)}
+html[data-sg-modo="oscuro"] .sg-qa:hover{border-color:var(--cian-400)}
+
+/* ---------- Componentes ---------- */
+/* boton de acento: texto oscuro sobre el cian (con --marino elevado ya no contrasta) */
+html[data-sg-modo="oscuro"] body .ui-button.sg-btn-accent,
+html[data-sg-modo="oscuro"] body .ui-button.sg-btn-accent:enabled:hover{color:var(--marino-800)}
+html[data-sg-modo="oscuro"] .ui-widget-overlay{background:rgba(0,0,0,.6)!important}
+html[data-sg-modo="oscuro"] body .blockUI.blockOverlay{background:rgba(0,0,0,.55)!important}
+html[data-sg-modo="oscuro"] .ui-growl-item-container,
+html[data-sg-modo="oscuro"] .sg-espera{box-shadow:0 18px 50px rgba(0,0,0,.55)!important}
+html[data-sg-modo="oscuro"] .ui-dialog{box-shadow:0 24px 60px rgba(0,0,0,.6);border:1px solid var(--border)}
+html[data-sg-modo="oscuro"] .sg-alert.warn{border-color:color-mix(in srgb,var(--warn) 40%,transparent);color:var(--warn)}
+html[data-sg-modo="oscuro"] .sg-alert.bad{border-color:color-mix(in srgb,var(--bad) 40%,transparent);color:var(--bad)}
+/* campos: el fondo de theme.css ya es --surface; el deshabilitado de cssLayout.css es gris claro */
+html[data-sg-modo="oscuro"] input[disabled],
+html[data-sg-modo="oscuro"] textarea[disabled]{background-color:var(--surface-2)!important;color:var(--muted)}
+html[data-sg-modo="oscuro"] input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px var(--surface) inset!important;-webkit-text-fill-color:var(--text)!important}
+/* Bootstrap 3 pone color #333 en body y etiquetas */
+html[data-sg-modo="oscuro"] label{color:inherit}
+
+/* ---------- Mensajes de PrimeFaces (p:messages, p:message, p:growl) ----------
+   theme.css trae fondos pastel con texto oscuro por severidad: en oscuro, tinte del color de estado */
+html[data-sg-modo="oscuro"] .ui-messages .ui-messages-info,html[data-sg-modo="oscuro"] .ui-messages .ui-messages-info .ui-messages-close,
+html[data-sg-modo="oscuro"] .ui-message.ui-message-info{background:var(--info-bg);border-color:color-mix(in srgb,var(--info) 45%,transparent);color:var(--info)}
+html[data-sg-modo="oscuro"] .ui-messages .ui-messages-warn,html[data-sg-modo="oscuro"] .ui-messages .ui-messages-warn .ui-messages-close,
+html[data-sg-modo="oscuro"] .ui-message.ui-message-warn{background:var(--warn-bg);border-color:color-mix(in srgb,var(--warn) 45%,transparent);color:var(--warn)}
+html[data-sg-modo="oscuro"] .ui-messages .ui-messages-error,html[data-sg-modo="oscuro"] .ui-messages .ui-messages-fatal,
+html[data-sg-modo="oscuro"] .ui-messages .ui-messages-error .ui-messages-close,html[data-sg-modo="oscuro"] .ui-messages .ui-messages-fatal .ui-messages-close,
+html[data-sg-modo="oscuro"] .ui-message.ui-message-error{background:var(--bad-bg);border-color:color-mix(in srgb,var(--bad) 45%,transparent);color:var(--bad)}
+html[data-sg-modo="oscuro"] .ui-message.ui-message-success{background:var(--ok-bg);border-color:color-mix(in srgb,var(--ok) 45%,transparent);color:var(--ok)}
+html[data-sg-modo="oscuro"] .ui-messages [class*="ui-messages-"] .ui-messages-icon,
+html[data-sg-modo="oscuro"] .ui-messages [class*="ui-messages-"] .ui-messages-close .pi,
+html[data-sg-modo="oscuro"] .ui-message [class*="ui-message-"]{color:inherit}
+html[data-sg-modo="oscuro"] .ui-growl .ui-growl-item-container,
+html[data-sg-modo="oscuro"] .ui-growl .ui-growl-item-container .ui-growl-message,
+html[data-sg-modo="oscuro"] .ui-growl .ui-growl-item-container .ui-growl-image{color:var(--text)!important}
+html[data-sg-modo="oscuro"] .ui-growl .ui-growl-item-container.ui-growl-info{background:var(--surface)!important}
+
+/* ---------- Otros componentes con color fijo en theme.css ---------- */
+html[data-sg-modo="oscuro"] body .ui-datatable.ui-datatable-striped .ui-datatable-data > tr.ui-datatable-odd{background:var(--surface-2)}
+html[data-sg-modo="oscuro"] body .ui-progressbar{background:var(--surface-2)}
+html[data-sg-modo="oscuro"] body .ui-scrollpanel .ui-scrollpanel-track,
+html[data-sg-modo="oscuro"] body .ui-scrollpanel .ui-scrollpanel-corner{background:var(--surface-2)}
+html[data-sg-modo="oscuro"] body .ui-scrollpanel .ui-scrollpanel-drag{background:var(--border)}
+html[data-sg-modo="oscuro"] body .keypad-popup button.ui-state-hover{background:var(--hover)}
+html[data-sg-modo="oscuro"] body .ui-fileupload .ui-fileupload-content.ui-fileupload-highlight{background:var(--ok-bg)}
+/* bordes y sombras que eran negro translucido sobre blanco */
+html[data-sg-modo="oscuro"] body .ui-selectonemenu-panel,html[data-sg-modo="oscuro"] body .ui-selectcheckboxmenu-panel,
+html[data-sg-modo="oscuro"] body .ui-autocomplete-panel,html[data-sg-modo="oscuro"] body .ui-datepicker:not(.ui-datepicker-inline),
+html[data-sg-modo="oscuro"] body .ui-menu.ui-menu-overlay,html[data-sg-modo="oscuro"] body .ui-overlaypanel,
+html[data-sg-modo="oscuro"] body .ui-password-panel,html[data-sg-modo="oscuro"] body .ui-columntoggler{border:1px solid var(--border);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+/* editor de texto (p:textEditor, Quill) */
+html[data-sg-modo="oscuro"] .ql-toolbar.ql-snow,html[data-sg-modo="oscuro"] .ql-container.ql-snow{border-color:var(--border)}
+html[data-sg-modo="oscuro"] .ql-snow .ql-stroke{stroke:var(--muted)}
+html[data-sg-modo="oscuro"] .ql-snow .ql-fill{fill:var(--muted)}
+html[data-sg-modo="oscuro"] .ql-snow .ql-picker{color:var(--muted)}
+html[data-sg-modo="oscuro"] .ql-snow .ql-picker-options{background:var(--surface)}
+
+/* ---------- Estilos heredados (Bootstrap 3 y cssLayout.css) ---------- */
+html[data-sg-modo="oscuro"] .form-control{background-color:var(--surface);border-color:var(--borde-campo);color:var(--text)}
+html[data-sg-modo="oscuro"] .form-control::placeholder{color:var(--disabled)}
+html[data-sg-modo="oscuro"] .table > thead > tr > th,html[data-sg-modo="oscuro"] .table > tbody > tr > td,
+html[data-sg-modo="oscuro"] .table > tbody > tr > th,html[data-sg-modo="oscuro"] .table > tfoot > tr > td{border-color:var(--border)}
+html[data-sg-modo="oscuro"] .table-striped > tbody > tr:nth-of-type(odd){background-color:var(--surface-2)}
+html[data-sg-modo="oscuro"] .table-hover > tbody > tr:hover{background-color:var(--hover)}
+html[data-sg-modo="oscuro"] .btn-default{background-color:var(--surface);border-color:var(--borde-campo);color:var(--text)}
+html[data-sg-modo="oscuro"] .btn-default:hover,html[data-sg-modo="oscuro"] .btn-default:focus{background-color:var(--hover);color:var(--text)}
+html[data-sg-modo="oscuro"] hr{border-top-color:var(--border)}
+html[data-sg-modo="oscuro"] legend{color:var(--text);border-bottom-color:var(--border)}
+html[data-sg-modo="oscuro"] .backgroudHeader{border-color:var(--border)}
+html[data-sg-modo="oscuro"] .old,
+html[data-sg-modo="oscuro"] p.titleapp{color:var(--text)!important}
+
+/* ---------- Panel Apariencia ----------
+   Las miniaturas y la vista previa (elementos con su propio data-sg-tema) muestran cada tema en modo
+   claro, que es su referencia. Con :where() la regla no pesa nada: lo que el tema define en su regla de
+   siicog.css (o el personalizado en style="") prevalece, y aqui solo se pone en claro lo que el tema no
+   define y heredaria oscuro del <html>. */
+:where(html[data-sg-modo="oscuro"] [data-sg-tema]){
+  color-scheme:light;
+  --bg:#F5F8FA; --surface:#FFFFFF; --surface-2:#F0F4F7; --border:#D8E2E8; --borde-campo:#C9D6DE; --hover:#F7FAFC;
+  --disabled:#A9B8C2; --text:#0F1C28; --muted:#5A6B77;
+  --fg-marca:initial; --fg-acento:initial;
+  --ok:#1F9D6B; --ok-bg:#E4F5EE; --bad:#D14343; --bad-bg:#FBE9E9; --warn:#B7790F; --warn-bg:#FCF2DE;
+  color:var(--text);
+}
+
+/* ---------- Boton de modo en la barra superior ---------- */
+.sg-modo{display:grid;place-items:center;width:36px;height:36px;padding:0;border:1px solid var(--marino-600);border-radius:8px;background:none;color:var(--marino-100);cursor:pointer;flex:none}
+.sg-modo:hover{border-color:var(--marino-400);background:var(--marino-700);color:#fff}
+.sg-modo svg{width:17px;height:17px}
+.sg-modo .sg-sol{display:none}
+html[data-sg-modo="oscuro"] .sg-modo .sg-sol{display:block}
+html[data-sg-modo="oscuro"] .sg-modo .sg-luna{display:none}
+html[data-sg-modo="oscuro"] .sg-modo{border-color:var(--border);color:#F5C66B}
+html[data-sg-modo="oscuro"] .sg-modo:hover{background:color-mix(in srgb,#fff 8%,transparent)}
+
+/* ---------- Inicio de sesion (login.css) ---------- */
+html[data-sg-modo="oscuro"] .lg-brand{background:var(--marino-800);border-right:1px solid var(--border)}
+html[data-sg-modo="oscuro"] .lg-fiscal{background:var(--marino-800)}
+html[data-sg-modo="oscuro"] .lg-access .lg-modo{border-color:var(--border);color:#F5C66B}
+html[data-sg-modo="oscuro"] .lg-access .lg-modo:hover{background:var(--surface-2)}
+@media (max-width:860px){html[data-sg-modo="oscuro"] .lg-brand{border-right:0;border-bottom:1px solid var(--border)}}

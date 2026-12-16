@@ -10,12 +10,17 @@
 	xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui"
 	xmlns:pe="http://primefaces.org/ui/extensions"
-	data-sg-tema="#{apariencia.tema}" data-sg-apariencia="#{apariencia.version}">
+	data-sg-tema="#{apariencia.tema}" data-sg-apariencia="#{apariencia.version}"
+	data-sg-oscuro-pagina="#{sgModoOscuro ne false}">
 <h:head>
 	<ui:param name="root" value="#{request.contextPath}/" />
 	<meta charset="utf-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1" />
 	<link rel="icon" type="image/png" href="#{request.contextPath}/resources/siicog/img/siicog-logo.png" />
+	<!-- Modo oscuro (resources/siicog/oscuro.css): lo elige cada usuario y se guarda en su navegador.
+	     Se aplica aqui, antes de pintar, para que la pagina no se vea un instante en claro. Vale para todas
+	     las vistas; una que no se vea bien en oscuro puede excluirse con <ui:param name="sgModoOscuro" value="false" />. -->
+	<script>(function () { var h = document.documentElement; if (h.getAttribute('data-sg-oscuro-pagina') !== 'true') return; try { if (localStorage.getItem('sg-modo') === 'oscuro') h.setAttribute('data-sg-modo', 'oscuro'); } catch (e) { } })();</script>
 	<!-- Estilos heredados que todavia usan las vistas (rejilla de Bootstrap 3, clases de cssLayout) -->
 	<h:outputStylesheet library="css" name="cssLayout.css" />
 	<h:outputStylesheet library="css" name="bootstrap.min.css" />
@@ -45,6 +50,8 @@
 		<link rel="stylesheet" href="#{request.contextPath}/resources/siicog/siicog.css?v=#{siicog.recursos}" />
 		<!-- Tema personalizado del panel Apariencia (vacio con los temas fijos; siicog.js lo actualiza) -->
 		<style id="sg-tema-css">#{apariencia.css}</style>
+		<!-- Modo oscuro: despues del tema, para que sus variables prevalezcan -->
+		<link rel="stylesheet" href="#{request.contextPath}/resources/siicog/oscuro.css?v=#{siicog.recursos}" />
 		<!-- gem.js: start()/stop() de las descargas (PrimeFaces.monitorDownload); despues de jQuery -->
 		<script src="#{request.contextPath}/resources/js/gem.js?v=#{siicog.recursos}"></script>
 		<script src="#{request.contextPath}/resources/siicog/siicog.js?v=#{siicog.recursos}" defer="defer"></script>
