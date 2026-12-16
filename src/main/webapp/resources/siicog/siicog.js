@@ -286,7 +286,55 @@
     }, 60000);
   }
 
+  /* ---------- Modo claro / oscuro ----------
+     Preferencia de cada usuario, en su navegador (localStorage "sg-modo": "oscuro" o "claro"). El script
+     del <head> del layout ya la aplico antes de pintar; aqui solo el boton de la barra superior y el
+     cambio hecho en otra pestana. Solo en las vistas con data-sg-oscuro-pagina="true". */
+  var MODO = 'sg-modo';
+
+  function modoOscuroDisponible() {
+    return document.documentElement.getAttribute('data-sg-oscuro-pagina') === 'true';
+  }
+
+  function aplicarModo(oscuro) {
+    var html = document.documentElement;
+    if (oscuro && modoOscuroDisponible()) {
+      html.setAttribute('data-sg-modo', 'oscuro');
+    } else {
+      html.removeAttribute('data-sg-modo');
+    }
+    var boton = document.getElementById('sg-modo');
+    if (boton) {
+      var activo = html.getAttribute('data-sg-modo') === 'oscuro';
+      boton.setAttribute('aria-pressed', activo ? 'true' : 'false');
+      boton.title = activo ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
+      boton.setAttribute('aria-label', boton.title);
+    }
+    reticulas();
+  }
+
+  function iniciarModo() {
+    var boton = document.getElementById('sg-modo');
+    if (!boton) {
+      return;
+    }
+    aplicarModo(document.documentElement.getAttribute('data-sg-modo') === 'oscuro');
+    boton.addEventListener('click', function () {
+      var oscuro = document.documentElement.getAttribute('data-sg-modo') !== 'oscuro';
+      try {
+        localStorage.setItem(MODO, oscuro ? 'oscuro' : 'claro');
+      } catch (e) { /* almacenamiento bloqueado: el cambio vale solo para esta pagina */ }
+      aplicarModo(oscuro);
+    });
+    window.addEventListener('storage', function (e) {
+      if (e.key === MODO) {
+        aplicarModo(e.newValue === 'oscuro');
+      }
+    });
+  }
+
   function iniciar() {
+    iniciarModo();
     iniciarMenu();
     fechaLarga();
     iniciarLogin();

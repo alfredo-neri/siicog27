@@ -236,6 +236,58 @@ todos los usuarios, también en el login.
   aviso con un principal claro, una segunda pestaña cambia sola, y Catálogos, Usuarios (con el diálogo),
   el inicio y el login con el tema Guinda, sin errores de JavaScript. Al terminar se dejó Institucional.
 
+### Modo oscuro
+
+Del 2026-12-14 al 2026-12-16, rama `modo-oscuro`. Cada usuario elige claro u oscuro con el botón de
+luna de la barra superior; el login tiene el mismo botón en la esquina del panel de acceso. La elección
+se guarda en el navegador (`localStorage`, clave `sg-modo`), no en la base, y vale para el login y para
+todas las vistas.
+
+- **Cómo se aplica:** `data-sg-modo="oscuro"` en `<html>`. Un script en el `<head>` de `layout.xhtml` y de
+  `login.xhtml` lo pone antes de pintar, así que la página no se ve un instante en claro. `siicog.js`
+  maneja el botón, y si se cambia el modo en una pestaña, las demás abiertas cambian solas.
+- **Excluir una vista:** si una vista no se ve bien en oscuro, se deja siempre en claro con
+  `<ui:param name="sgModoOscuro" value="false" />`. En ella no aparece el botón. Hoy ninguna lo usa.
+- **Paleta (`resources/siicog/oscuro.css`):** sirve para todos los temas de Apariencia, también el
+  personalizado. Los tonos oscuros se derivan con `color-mix()` de las variables del tema:
+  - superficies casi negras con un poco del color principal;
+  - barra superior, bienvenida y panel de marca del login con `--marino-800`;
+  - `--marino` pasa a ser el principal «elevado» (`--marino-400`), porque es el relleno de los botones;
+  - los tintes (`--marino-50`, `--cian-50`, `--ok-bg`…) son mezclas del color con la superficie.
+
+  Contraste WCAG revisado en los 4 temas fijos: texto ≥ 4.5:1 y botón contra superficie ≥ 3:1. En
+  Bosque, el botón principal es un poco más oscuro para que el texto blanco llegue a 4.9:1.
+- **Variables con respaldo:** en `siicog.css`, `login.css` y `theme.css`, el texto con color de marca
+  usa `var(--fg-marca, var(--marino…))` o `var(--fg-acento, var(--cian-700))`, y los fondos blancos del
+  tema usan `var(--surface,#fff)`. En modo claro esas variables no existen o valen lo mismo, así que no
+  cambia nada. **Un color nuevo en el CSS o en una vista debe usar variables, no el valor**, o no
+  cambiará en oscuro.
+- **`theme.css`:** lo genera `herramientas/tema/generar_tema_siicog.py`, que ahora hace también esas
+  sustituciones (función `modo_oscuro`). Se comprobó que, quitando las variables, el archivo queda
+  idéntico al anterior.
+- **Colores fijos de las vistas:** `herramientas/tema/modo_oscuro_vistas.py` cambió 87 colores de
+  `style="…"` y de bloques `<style>`, en 45 vistas, por `var(--osc-…, <color original>)`. Esas variables
+  solo existen en modo oscuro. Ejemplos: textos rojos de aviso, grises `#E8ECED` / `#BFBFBF`, fondos
+  blancos, bordes y los estados de la conciliación de pólizas. No toca los comentarios: un `--` dentro de
+  `<!-- -->` deja el XML mal formado.
+- **Se quedan igual a propósito:** los bloques verdes y dorados de difem26 con texto negro (Contratos,
+  Control presupuestario), el visor de PDF (ya era oscuro) y la placa blanca de los logos.
+- **Ajustes propios del modo oscuro en `oscuro.css`:**
+  - mensajes de PrimeFaces (`p:messages`, `p:message`, growl) con un tinte de su severidad en lugar de
+    las cajas pastel;
+  - renglones alternados, listas desplegables, barra de progreso y editor de texto;
+  - `form-control`, `table` y `btn-default` de Bootstrap, y lo que queda de `cssLayout.css`.
+- **Panel Apariencia:** las miniaturas y la vista previa siguen mostrando cada tema en claro (regla con
+  `:where()`, que no pisa los valores de cada tema).
+
+`herramientas/` no entra al repositorio (`.gitignore`): los dos scripts solo están en esta máquina. Si
+se regenera `theme.css` con una copia anterior de `generar_tema_siicog.py`, se pierden las variables del
+modo oscuro.
+
+Verificado: compilación del WAR, XML válido de las vistas cambiadas y del layout, contraste de la paleta
+calculado por script. El inicio y Usuarios los revisó el usuario en el navegador. Las demás pantallas y
+el login no se han revisado en el navegador.
+
 ## Compilar y ejecutar
 
 Requiere JDK 25 y Maven 3.9.

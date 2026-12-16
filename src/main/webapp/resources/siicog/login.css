@@ -13,10 +13,10 @@ body.sg-login{background:var(--bg)!important;font-size:15px}
 .lg-fiscal{width:max-content;margin-top:4px;padding:6px 12px;border:1px solid color-mix(in srgb,var(--niebla) 50%,transparent);border-radius:6px;background:var(--marino);color:#fff;font:500 13px var(--mono);letter-spacing:.04em}
 .lg-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:12px;color:var(--niebla)}
 .lg-foot b{color:#fff;font-weight:600}
-.lg-access{display:grid;place-items:center;padding:40px 24px;background:var(--bg)}
+.lg-access{position:relative;display:grid;place-items:center;padding:40px 24px;background:var(--bg)}
 .lg-card{width:100%;max-width:400px;display:grid;gap:26px}
 .lg-card header{display:grid;gap:6px}
-.lg-card h2{margin:0;font-size:24px;font-weight:600;color:var(--marino)}
+.lg-card h2{margin:0;font-size:24px;font-weight:600;color:var(--fg-marca,var(--marino))}
 .lg-card p{margin:0;color:var(--muted)}
 .lg-form{display:grid;gap:18px}
 .lg-field{display:grid;gap:6px}
@@ -26,7 +26,7 @@ body.sg-login{background:var(--bg)!important;font-size:15px}
 body .lg-input input{width:100%;height:46px;padding:0 70px 0 40px;border:1px solid var(--border);border-radius:8px;background:var(--surface);font:inherit;color:var(--text);transition:border-color .15s,box-shadow .15s}
 body .lg-input input::placeholder{color:var(--disabled)}
 body .lg-input input:focus{outline:none;border-color:var(--cian);box-shadow:0 0 0 3px color-mix(in srgb,var(--cian) 18%,transparent)}
-.lg-toggle{position:absolute;right:6px;height:34px;padding:0 10px;border:0;background:none;color:var(--cian-700);font:600 12px var(--sans);cursor:pointer;border-radius:6px}
+.lg-toggle{position:absolute;right:6px;height:34px;padding:0 10px;border:0;background:none;color:var(--fg-acento,var(--cian-700));font:600 12px var(--sans);cursor:pointer;border-radius:6px}
 .lg-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px}
 .lg-check{display:inline-flex;gap:8px;align-items:center;cursor:pointer;color:var(--muted);font-weight:400;margin:0}
 .lg-check input{accent-color:var(--marino);width:16px;height:16px;margin:0}
@@ -39,8 +39,8 @@ body .lg-input input:focus{outline:none;border-color:var(--cian);box-shadow:0 0 
 .lg-form .ui-button.lg-submit.loading{pointer-events:none;background:var(--marino-600)}
 .lg-form .ui-button.lg-submit.loading::after{width:35%;animation:lgbar 1s ease-in-out infinite}
 @keyframes lgbar{0%{left:-35%}100%{left:100%}}
-.lg-secure{display:flex;gap:10px;align-items:center;padding:12px 14px;background:var(--cian-50);border-radius:8px;font-size:12.5px;color:var(--marino-700)}
-.lg-secure svg{width:18px;height:18px;flex:none;stroke:var(--cian-700);fill:none;stroke-width:1.8}
+.lg-secure{display:flex;gap:10px;align-items:center;padding:12px 14px;background:var(--cian-50);border-radius:8px;font-size:12.5px;color:var(--fg-marca,var(--marino-700))}
+.lg-secure svg{width:18px;height:18px;flex:none;stroke:var(--fg-acento,var(--cian-700));fill:none;stroke-width:1.8}
 .lg-help{font-size:12.5px;color:var(--muted);text-align:center}
 .lg-meta{display:flex;justify-content:space-between;gap:8px;font:12px var(--mono);color:var(--muted);border-top:1px solid var(--border);padding-top:16px;flex-wrap:wrap}
 @media (max-width:860px){
@@ -50,3 +50,6 @@ body .lg-input input:focus{outline:none;border-color:var(--cian);box-shadow:0 0 
   .lg-access{padding:32px 16px 40px}
 }
 @media (prefers-reduced-motion:reduce){.lg-form .ui-button.lg-submit.loading::after{animation:none}}
+/* boton de modo claro / oscuro (oscuro.css), en la esquina del panel de acceso */
+.lg-access .lg-modo{position:absolute;top:20px;right:20px;border-color:var(--border);color:var(--muted)}
+.lg-access .lg-modo:hover{border-color:var(--acero);background:var(--surface-2);color:var(--text)}
