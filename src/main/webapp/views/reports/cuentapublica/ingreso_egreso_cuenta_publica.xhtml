@@ -13,21 +13,45 @@
 		<ui:define name="content">
 			<h:form id="form1">
 				<p:growl id="msgs" showDetail="true" sticky="true"></p:growl>
-				<p:panelGrid columns="4" styleClass="ui-noborder" layout="tabular">
-					<p:commandButton id="generateportepdfBalance"
-						onstart="PF('blockUIWidget').block()"
-						oncomplete="PF('blockUIWidget').unblock()"
-						actionListener="#{cpBalancePresupuestarioMB.createFilePdfInline}"
-						value="Correcto" update="form1:inlinePdfBalnce, :form1:msgs">
-					</p:commandButton>
-				</p:panelGrid>
-				<p:panel id="inlinePdfBalnce" style="border:0px"
-					visible="#{cpBalancePresupuestarioMB.uuid ne null}">
-					<object type="application/pdf"
-						data="#{request.contextPath}/GetFileInline?uuid=#{cpBalancePresupuestarioMB.uuid}&amp;filename=#{cpBalancePresupuestarioMB.endFilename}"
-						height="380px" width="100%"> Tu browser no puede
-						desplegar el PDF. </object>
-				</p:panel>
+
+				<!-- SIICOG fase 3: marco de la Balanza de Comprobacion (encabezado + tarjeta), convertida a mano
+				     (2026-12-16): no tenia p:panel con titulo, asi que el titulo es nuevo. Mismo bean que la seccion
+				     Balance presupuestario de cuenta_publica.xhtml. "Correcto" pasa a "Generar"; el visor oscuro
+				     sustituye al panel inlinePdfBalnce, que conserva su id dentro del visor. -->
+				<h:panelGroup id="panelReporte" layout="block" styleClass="sg-page sg-reporte">
+					<div class="sg-page-h">
+						<div>
+							<div class="sg-crumbs">Reportes · Cuenta pública</div>
+							<h1>Balance presupuestario</h1>
+						</div>
+					</div>
+					<div class="sg-card">
+						<div class="sg-card-b sg-rep">
+							<p:panelGrid columns="4" styleClass="ui-noborder" layout="tabular">
+								<p:commandButton icon="pi pi-play" id="generateportepdfBalance"
+									onstart="PF('blockUIWidget').block()"
+									oncomplete="PF('blockUIWidget').unblock()"
+									actionListener="#{cpBalancePresupuestarioMB.createFilePdfInline}"
+									value="Generar" update="form1:visor, :form1:msgs">
+								</p:commandButton>
+							</p:panelGrid>
+						</div>
+						<!-- SIICOG fase 3: visor oscuro de la Balanza: siempre visible, con aviso mientras no hay reporte -->
+						<h:panelGroup id="visor" layout="block" styleClass="sg-visor">
+							<h:panelGroup layout="block" styleClass="sg-visor-vacio" rendered="#{not (cpBalancePresupuestarioMB.uuid ne null)}">
+								<i class="pi pi-file-pdf" />
+								<span>Pulsa <b>Generar</b> para ver el reporte.</span>
+							</h:panelGroup>
+							<p:panel id="inlinePdfBalnce" style="border:0px"
+								visible="#{cpBalancePresupuestarioMB.uuid ne null}">
+								<object type="application/pdf"
+									data="#{request.contextPath}/GetFileInline?uuid=#{cpBalancePresupuestarioMB.uuid}&amp;filename=#{cpBalancePresupuestarioMB.endFilename}"
+									height="640px" width="100%"> Tu browser no puede
+									desplegar el PDF. </object>
+							</p:panel>
+						</h:panelGroup>
+					</div>
+				</h:panelGroup>
 			</h:form>
 		</ui:define>
 	</ui:composition>

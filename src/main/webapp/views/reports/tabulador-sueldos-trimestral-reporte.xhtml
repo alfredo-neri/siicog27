@@ -14,10 +14,19 @@
 		<ui:define name="content">
 			<h:form id="form1" enctype="multipart/form-data">
 				<p:growl id="growl" showDetail="true" sticky="true" />
-				<p:panel id="pDigitaliza"
-					header="Reporte informaci&oacute;n de Tabulador de Sueldos"
-					styleClass="green col-md-12 col-centered row-centered shadow-panel"
-					widgetVar="pCargaAutomatica">
+
+				<!-- SIICOG fase 3: marco de la Balanza de Comprobacion (encabezado + tarjeta); antes p:panel con header.
+				     Convertida a mano (2026-12-16): el panel tenia widgetVar="pCargaAutomatica", que nada usa, y por
+				     eso el script la habia dejado. Conserva el id pDigitaliza. -->
+				<h:panelGroup id="pDigitaliza" layout="block" styleClass="sg-page sg-reporte">
+					<div class="sg-page-h">
+						<div>
+							<div class="sg-crumbs">Reportes</div>
+							<h1>Reporte información de Tabulador de Sueldos</h1>
+						</div>
+					</div>
+					<div class="sg-card">
+						<div class="sg-card-b sg-rep">
 					<p:panelGrid columns="5" styleClass="col-centered ui-noborder" layout="tabular">
 						<h:outputText value="Trimestre: " for="mesInputOri" />
 						<p:selectOneMenu id="mesInputOri" size="18" editable="false"
@@ -27,34 +36,43 @@
 								var="trimestre" itemValue="#{trimestre}"
 								itemLabel="#{trimestre}" />
 						</p:selectOneMenu>
-						<p:commandButton id="generateportepdf"
+						<p:commandButton icon="pi pi-play" id="generateportepdf"
 							onstart="PF('blockUIWidget').block()"
 							oncomplete="PF('blockUIWidget').unblock()"
 							actionListener="#{tabuladorSueldosTrimestralMB.createFilePdfInline}"
-							value="Correcto" update="form1:inlinePdf, :form1:growl">
+							value="Generar" update="form1:visor, :form1:growl">
 						</p:commandButton>
 
 						<h:commandLink onclick="PrimeFaces.monitorDownload(start, stop);"
-							title="EXCEL">
-							<p:graphicImage value="excel.png" width="24" />
+							title="EXCEL" styleClass="sg-btn-sm">
+							<i class="pi pi-file-excel" /> Excel
 							<p:fileDownload value="#{tabuladorSueldosTrimestralMB.fileXls}" />
 						</h:commandLink>
 
 						<h:commandLink onclick="PrimeFaces.monitorDownload(start, stop);"
-							title="TXT">
-							<p:graphicImage value="txt.png" width="24" />
+							title="TXT" styleClass="sg-btn-sm">
+							<i class="pi pi-file" /> TXT
 							<p:fileDownload value="#{tabuladorSueldosTrimestralMB.fileTxt}" />
 						</h:commandLink>
 
 					</p:panelGrid>
-					<p:panel id="inlinePdf" style="border:0px"
-						visible="#{tabuladorSueldosTrimestralMB.uuid ne null}">
-						<object type="application/pdf"
-							data="#{request.contextPath}/GetFileInline?uuid=#{tabuladorSueldosTrimestralMB.uuid}&amp;filename=#{tabuladorSueldosTrimestralMB.endFilename}"
-							height="380px" width="100%"> Tu browser no puede
-							desplegar el PDF. </object>
-					</p:panel>
-				</p:panel>
+						</div>
+						<!-- SIICOG fase 3: visor oscuro de la Balanza: siempre visible, con aviso mientras no hay reporte -->
+						<h:panelGroup id="visor" layout="block" styleClass="sg-visor">
+							<h:panelGroup layout="block" styleClass="sg-visor-vacio" rendered="#{not (tabuladorSueldosTrimestralMB.uuid ne null)}">
+								<i class="pi pi-file-pdf" />
+								<span>Elige los filtros y pulsa <b>Generar</b> para ver el reporte.</span>
+							</h:panelGroup>
+							<p:panel id="inlinePdf" style="border:0px"
+								visible="#{tabuladorSueldosTrimestralMB.uuid ne null}">
+								<object type="application/pdf"
+									data="#{request.contextPath}/GetFileInline?uuid=#{tabuladorSueldosTrimestralMB.uuid}&amp;filename=#{tabuladorSueldosTrimestralMB.endFilename}"
+									height="640px" width="100%"> Tu browser no puede
+									desplegar el PDF. </object>
+							</p:panel>
+						</h:panelGroup>
+					</div>
+				</h:panelGroup>
 			</h:form>
 		</ui:define>
 	</ui:composition>

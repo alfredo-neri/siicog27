@@ -141,9 +141,13 @@ la Balanza de Comprobación (`RF00914.xhtml`). Lo hace `herramientas/tema/estand
 
 Resultado (2026-10-23): 322 vistas convertidas, con los mismos EL, ids, listeners, `update`, `process`
 y `widgetVar` que antes, XML bien formado y comentarios intactos. Las 104 del menú de `itbmadminc` se
-abrieron en Chrome sin errores de JavaScript ni desbordes. No se convirtieron (quedan para revisar a mano):
-`cuentapublica/ingreso_egreso_cuenta_publica.xhtml` (no tiene panel con título) y
-`tabulador-sueldos-trimestral-reporte.xhtml` (su panel tiene `widgetVar`).
+abrieron en Chrome sin errores de JavaScript ni desbordes. El script no convirtió dos vistas, que se
+convirtieron a mano el 2026-12-16 con el mismo marco, el visor y los mismos EL, ids y listeners:
+
+- `cuentapublica/ingreso_egreso_cuenta_publica.xhtml` no tenía panel con título; se le puso «Balance
+  presupuestario», que es lo que genera `cpBalancePresupuestarioMB`.
+- `tabulador-sueldos-trimestral-reporte.xhtml`: su panel tenía `widgetVar="pCargaAutomatica"`, que nada
+  usa, y se quitó.
 
 **Visor oscuro como el de la Balanza** (2026-10-24, `herramientas/tema/visor_reportes.py`).
 `inlinePdf` llevaba la clase `sg-visor`, pero no se veía hasta generar y quedaba dentro del cuerpo de la
