@@ -38,11 +38,12 @@
 							<h2>Buscar en la estructura programática</h2>
 						</div>
 						<h:panelGroup id="panel" layout="block" styleClass="sg-card-b">
-							<h:panelGroup id="display_1" layout="block" style="display: grid; gap: 16px;">
-								<div class="sg-fields" style="grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));">
-									<div class="sg-field">
+							<h:panelGroup id="display_1" layout="block">
+								<!-- Búsqueda en una línea: los 5 niveles son de 2 dígitos -->
+								<div class="sg-fields" style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end;">
+									<div class="sg-field" style="width: 68px;">
 										<p:outputLabel for="fnSearchInput" value="Finalidad" />
-										<p:inputText styleClass="mono" id="fnSearchInput"
+										<p:inputText styleClass="mono" id="fnSearchInput" style="text-align: center;"
 											value="#{catalogProgramStructureMB.beanFind.campo0}"
 											maxlength="2">
 											<!-- 							<f:validateRegex pattern="^\s*([0-9a-zA-Z]*)\s*$" for="fnSearchInput" /> -->
@@ -52,9 +53,9 @@
 												listener="#{catalogProgramStructureMB.findValuesCatalog}" />
 										</p:inputText>
 									</div>
-									<div class="sg-field">
+									<div class="sg-field" style="width: 68px;">
 										<p:outputLabel for="funSearchInput" value="Función" />
-										<p:inputText styleClass="mono" id="funSearchInput"
+										<p:inputText styleClass="mono" id="funSearchInput" style="text-align: center;"
 											value="#{catalogProgramStructureMB.beanFind.campo1}"
 											maxlength="2">
 											<!-- 							<f:validateRegex pattern="^\s*([0-9a-zA-Z]*)\s*$" for="funSearchInput" /> -->
@@ -64,9 +65,9 @@
 												listener="#{catalogProgramStructureMB.findValuesCatalog}" />
 										</p:inputText>
 									</div>
-									<div class="sg-field">
+									<div class="sg-field" style="width: 68px;">
 										<p:outputLabel for="sfSearchInput" value="Subfunción" />
-										<p:inputText styleClass="mono" id="sfSearchInput"
+										<p:inputText styleClass="mono" id="sfSearchInput" style="text-align: center;"
 											value="#{catalogProgramStructureMB.beanFind.campo2}"
 											maxlength="2">
 											<!-- 							<f:validateRegex pattern="^\s*([0-9a-zA-Z]*)\s*$" for="sfSearchInput" /> -->
@@ -76,9 +77,9 @@
 												listener="#{catalogProgramStructureMB.findValuesCatalog}" />
 										</p:inputText>
 									</div>
-									<div class="sg-field">
+									<div class="sg-field" style="width: 68px;">
 										<p:outputLabel for="progSearchInput" value="Programa" />
-										<p:inputText styleClass="mono" id="progSearchInput"
+										<p:inputText styleClass="mono" id="progSearchInput" style="text-align: center;"
 											value="#{catalogProgramStructureMB.beanFind.campo3}"
 											maxlength="2">
 											<!-- 							<f:validateRegex pattern="^\s*([0-9a-zA-Z]*)\s*$" for="progSearchInput" /> -->
@@ -88,9 +89,9 @@
 												listener="#{catalogProgramStructureMB.findValuesCatalog}" />
 										</p:inputText>
 									</div>
-									<div class="sg-field">
+									<div class="sg-field" style="width: 68px;">
 										<p:outputLabel for="spSearchInput" value="Proyecto" />
-										<p:inputText styleClass="mono" id="spSearchInput"
+										<p:inputText styleClass="mono" id="spSearchInput" style="text-align: center;"
 											value="#{catalogProgramStructureMB.beanFind.campo4}"
 											maxlength="2">
 											<!-- 							<f:validateRegex pattern="^\s*([0-9a-zA-Z]*)\s*$" for="spSearchInput" /> -->
@@ -100,7 +101,7 @@
 												listener="#{catalogProgramStructureMB.findValuesCatalog}" />
 										</p:inputText>
 									</div>
-									<div class="sg-field" style="grid-column: span 2;">
+									<div class="sg-field" style="flex: 1 1 200px;">
 										<p:outputLabel for="nombreSearchInput" value="Nombre" />
 										<p:inputText id="nombreSearchInput"
 											value="#{catalogProgramStructureMB.beanFind.campo6}"
@@ -112,7 +113,7 @@
 												listener="#{catalogProgramStructureMB.findValuesCatalog}" />
 										</p:inputText>
 									</div>
-									<div class="sg-field">
+									<div class="sg-field" style="width: 150px;">
 										<p:outputLabel for="estProgSearchInput" value="Estructura programática" />
 										<p:inputText styleClass="mono" id="estProgSearchInput" name="estProgSearchInput"
 											value="#{catalogProgramStructureMB.beanFind.campo7}"
@@ -125,8 +126,7 @@
 												listener="#{catalogProgramStructureMB.findValuesCatalog}" />
 										</p:inputText>
 									</div>
-								</div>
-								<div class="sg-actions">
+									<div class="sg-actions">
 									<p:commandButton icon="pi pi-search" value="Buscar"
 										update=":form1:messagesEdit, :form1:objects"
 										actionListener="#{catalogProgramStructureMB.findValuesCatalog}"
@@ -136,9 +136,10 @@
 										update=":form1:messagesEdit, :form1:objects, :form1:display_1"
 										actionListener="#{catalogProgramStructureMB.findAllValuesCatalog}"
 										onstart="PF('blockUIWidget').block();document.getElementById('form1:fnSearchInput').value='';document.getElementById('form1:funSearchInput').value='';
-										document.getElementById('form1:progSearchInput').value='';document.getElementById('form1:spSearchInput').value='';document.getElementById('form1:proySearchInput').value='';
+										document.getElementById('form1:progSearchInput').value='';document.getElementById('form1:spSearchInput').value='';
 										document.getElementById('form1:nombreSearchInput').value='';document.getElementById('form1:estProgSearchInput').value='';document.getElementById('form1:sfSearchInput').value='';"
 										oncomplete="PF('blockUIWidget').unblock()" />
+									</div>
 								</div>
 							</h:panelGroup>
 						</h:panelGroup>

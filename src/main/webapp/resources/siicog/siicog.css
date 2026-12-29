@@ -268,6 +268,12 @@ span.sg-btn-sm .pi{font-size:13px}
 .sg-rep .sg-visor{border-radius:10px}
 .sg-rep{overflow-x:auto}
 .sg-rep .ui-selectoneradio label,.sg-rep .ui-selectmanycheckbox label{white-space:nowrap}
+/* Filtros de una sola fila: si no caben, los botones bajan a otra fila en vez de quedar fuera de la tarjeta */
+.sg-rep > table.ui-panelgrid > tbody > tr:only-child{display:flex;flex-wrap:wrap;align-items:center}
+.sg-rep > table.ui-panelgrid > tbody > tr:only-child > td{display:block}
+/* PrimeFaces 16, radios y casillas con layout="responsive": círculo y texto en la misma línea */
+.ui-selectoneradio.ui-grid-responsive .ui-g > div,.ui-selectmanycheckbox.ui-grid-responsive .ui-g > div{display:flex;align-items:center;gap:.5rem}
+.ui-selectoneradio.ui-grid-responsive label,.ui-selectmanycheckbox.ui-grid-responsive label{white-space:nowrap;margin:0}
 .sg-rep .sg-visor:not([style*="display: none"]){margin-top:4px}
 /* Boton de borde rojo (Eliminar del prototipo) */
 body .ui-button.ui-button-outlined.ui-button-danger{background:transparent;color:var(--bad);border:1px solid var(--bad)}
@@ -539,3 +545,23 @@ a.sg-tema.on .sg-tema-check{opacity:1}
 .sg-vista-tabla > div.sel{background:var(--cian-50);box-shadow:inset 3px 0 0 var(--cian)}
 .sg-vista-tabla .sg-chip{justify-self:start}
 @media (max-width:640px){.sg-vista-cuerpo{grid-template-columns:1fr}.sg-vista-side{display:none}}
+
+/* ===== Página de error ===== */
+.sg-error{display:grid;place-items:center;min-height:calc(100vh - 200px);padding:24px 0}
+.sg-error-card{width:min(560px,100%);display:grid;gap:14px;justify-items:start;padding:32px clamp(20px,4vw,40px);background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--bad);border-radius:14px}
+.sg-error-icono{width:52px;height:52px;border-radius:12px;display:grid;place-items:center;background:var(--bad-bg);color:var(--bad)}
+.sg-error-icono .pi{font-size:24px}
+.sg-error-codigo{font:500 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--bad)}
+.sg-error-card h1{margin:0;font-size:22px;font-weight:600;color:var(--text);text-wrap:balance}
+.sg-error-card p{margin:0;font-size:14px;line-height:1.55;color:var(--muted)}
+.sg-error-datos{width:100%;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:4px 0 0;padding:12px 14px;border-radius:10px;background:var(--surface-2);font-size:13px}
+.sg-error-datos dt{font-weight:500;color:var(--muted)}
+.sg-error-datos dd{margin:0;color:var(--text);overflow-wrap:anywhere}
+.sg-error-acciones{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+a.sg-error-btn{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text)!important;font-size:14px;font-weight:500;text-decoration:none!important}
+a.sg-error-btn:hover{border-color:var(--acero);background:var(--hover)}
+a.sg-error-btn.principal{background:var(--marino);border-color:var(--marino);color:#fff!important}
+a.sg-error-btn.principal:hover{background:var(--marino-600);border-color:var(--marino-600)}
+.sg-error-detalle{width:100%;font-size:12.5px;color:var(--muted)}
+.sg-error-detalle summary{cursor:pointer}
+.sg-error-detalle pre{margin:8px 0 0;padding:10px 12px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);color:var(--text);font:12px var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}

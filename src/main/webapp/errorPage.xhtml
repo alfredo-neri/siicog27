@@ -1,27 +1,54 @@
-<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"
 	xmlns:h="jakarta.faces.html"
 	xmlns:ui="jakarta.faces.facelets"
 	xmlns:f="jakarta.faces.core"
-	xmlns:p="http://primefaces.org/ui">
-	<h:body>
+	xmlns:c="jakarta.tags.core">
+<h:body>
 	<ui:composition template="/WEB-INF/layout/layout.xhtml">
 		<ui:define name="content">
+			<c:set var="errUri" value="#{requestScope['jakarta.servlet.error.request_uri']}" />
+			<c:set var="errEx" value="#{requestScope['jakarta.servlet.error.exception']}" />
+			<!-- PrimeExceptionHandler redirige aquí y deja el error en sesión como pfExceptionHandler -->
+			<c:set var="pfErr" value="#{pfExceptionHandler}" />
+			<div class="sg-error">
+				<div class="sg-error-card">
+					<div class="sg-error-icono" aria-hidden="true"><i class="pi pi-exclamation-triangle" /></div>
+					<span class="sg-error-codigo">Error inesperado</span>
+					<h1>No pudimos abrir esta pantalla</h1>
+					<p>Ocurrió un problema al procesar tu solicitud. Tu información no se modificó.
+						Intenta de nuevo en unos momentos; si el problema continúa, avisa al
+						administrador del sistema con los datos de abajo.</p>
 
-			<div class="row">
-				<div class="col-md-4" />
-				<div class="col-md-4" style="margin-top: 6%; margin-bottom: 6%;">
-					<div class="well well-lg">
+					<dl class="sg-error-datos">
+						<ui:fragment rendered="#{not empty errUri}">
+							<dt>Pantalla</dt>
+							<dd class="mono">#{errUri.replaceFirst(request.contextPath, '')}</dd>
+						</ui:fragment>
+						<dt>Fecha y hora</dt>
+						<dd class="mono" id="sg-error-hora" data-hora="#{pfErr.formattedTimestamp}">&#8212;</dd>
+					</dl>
 
-						<h1 class="white-text" style="font-style:italic;">UPS... :(</h1>
-						<h4 class="white-text" style="font-style:italic;">Lo sentimos, pero ha ocurrido un error !!!</h4>
-						<h4 class="white-text" style="font-style:italic;">Favor de Contactar al Administrador del Sistema</h4>
-
+					<div class="sg-error-acciones">
+						<a class="sg-error-btn principal" href="#{request.contextPath}/home.xhtml"><i class="pi pi-home" /> Ir al inicio</a>
+						<a class="sg-error-btn" href="javascript:history.back()"><i class="pi pi-arrow-left" /> Regresar</a>
 					</div>
-				</div>
-				<div class="col-md-4" />
-			</div>
 
+					<ui:fragment rendered="#{not empty pfErr or not empty errEx}">
+						<details class="sg-error-detalle">
+							<summary>Detalle técnico</summary>
+							<pre>#{not empty pfErr ? pfErr.type : errEx['class'].name}: #{not empty pfErr ? pfErr.message : errEx.message}</pre>
+						</details>
+					</ui:fragment>
+				</div>
+			</div>
+			<script>
+				(function () {
+					var el = document.getElementById('sg-error-hora');
+					if (el) el.textContent = el.getAttribute('data-hora') || new Date().toLocaleString('es-MX', { dateStyle: 'long', timeStyle: 'medium' });
+				})();
+			</script>
 		</ui:define>
 	</ui:composition>
 </h:body>

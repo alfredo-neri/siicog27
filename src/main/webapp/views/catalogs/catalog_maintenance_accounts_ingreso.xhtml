@@ -31,13 +31,14 @@
 					<div class="sg-card">
 						<div class="sg-card-h">
 							<h2>Buscar cuenta</h2>
+							<span class="sg-note">Llena uno o más campos</span>
 						</div>
 						<h:panelGroup id="panel" layout="block" styleClass="sg-card-b">
 							<h:panelGroup id="display_1" layout="block" style="display: grid; gap: 16px;">
-								<div class="sg-fields" style="grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));">
+								<div class="sg-fields" style="grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));">
 									<div class="sg-field">
 										<p:outputLabel for="accountInput" value="Cuenta" />
-										<p:inputText styleClass="mono" id="accountInput"
+										<p:inputText styleClass="mono" id="accountInput" placeholder="1111"
 											value="#{catalogAccountsIngresoMB.cuenta.cuenta}" maxlength="4"
 											validatorMessage="CUENTA debe ser num&eacute;rico">
 											<f:validateRegex pattern="([0-9]{0,4})" for="accountInput"></f:validateRegex>
@@ -56,8 +57,8 @@
 										<p:outputLabel for="ssaccountInput" value="Sscta" />
 										<p:inputText styleClass="mono" id="ssaccountInput"
 											value="#{catalogAccountsIngresoMB.cuenta.sscuenta}"
-											maxlength="20" validatorMessage="SSCTA debe ser num&eacute;rico">
-											<f:validateRegex pattern="([0-9]{0,20})" for="ssaccountInput"></f:validateRegex>
+											maxlength="18" validatorMessage="SSCTA debe ser num&eacute;rico">
+											<f:validateRegex pattern="([0-9]{0,18})" for="ssaccountInput"></f:validateRegex>
 										</p:inputText>
 									</div>
 									<div class="sg-field">
@@ -76,9 +77,9 @@
 											<f:validateRegex pattern="([0-9]{0,4})" for="ssssaccountInput "></f:validateRegex>
 										</p:inputText>
 									</div>
-									<div class="sg-field" style="grid-column: span 2;">
+									<div class="sg-field sg-w2">
 										<p:outputLabel for="titleInput" value="Título" />
-										<p:inputText id="titleInput"
+										<p:inputText id="titleInput" placeholder="Ej. Bancos"
 											value="#{catalogAccountsIngresoMB.cuenta.nomcta}" maxlength="250">
 										</p:inputText>
 									</div>

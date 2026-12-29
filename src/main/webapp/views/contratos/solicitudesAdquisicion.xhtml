@@ -26,7 +26,7 @@
 								closable="true" showSummary="false" />
 							<p:dataGrid var="solicitud"
 								value="#{solicitudesAdquisicionesMB.solicitudesList}"
-								columns="2" layout="grid" emptyMessage="No existen registros"
+								columns="2" emptyMessage="No existen registros"
 								widgetVar="dataGridArticulos" paginatorPosition="bottom"
 								rowIndexVar="rowIndexCaptura" paginator="true" rows="10"
 								paginatorTemplate="{CurrentPageReport}  {FirstPageLink} {PreviousPageLink} {NextPageLink} {LastPageLink}"
@@ -586,8 +586,7 @@
 										actionListener="#{solicitudesAdquisicionesMB.guardarObsRevisor}"
 										update=":formDetallesSolicitudes:msnDetallesSolicitudes" />
 									<p:textEditor id="editor" widgetVar="editorWidget"
-										controls="#{solicitudesAdquisicionesMB.getCurrentUserIsRevisor()?
-										'bold italic underline font size color highlight numbering	numbering alignleft center justify undo redo rule':'' }"
+										toolbarVisible="#{solicitudesAdquisicionesMB.getCurrentUserIsRevisor()}"
 										disabled="#{!solicitudesAdquisicionesMB.getCurrentUserIsRevisor()}"
 										value="#{solicitudesAdquisicionesMB.solicitudCaptured.obsRevisor}" />
 								</p:panel>
@@ -1408,7 +1407,7 @@
 								showSummary="false" />
 							<p:dataGrid var="firma"
 								value="#{solicitudesAdquisicionesMB.firmasBySA}" columns="2"
-								paginator="false" layout="grid" rows="4" id="tableFirmasFR">
+								paginator="false" rows="4" id="tableFirmasFR">
 								<p:panel header="Posicion de firma #{firma.posicion}"
 									style="text-align:center" styleClass="gray">
 									<h:panelGrid columns="2">
@@ -1469,7 +1468,7 @@
 								showSummary="false" />
 							<p:dataGrid var="firma"
 								value="#{solicitudesAdquisicionesMB.firmasBySA}" columns="3"
-								paginator="false" layout="grid" rows="3" id="tableFirmasFR">
+								paginator="false" rows="3" id="tableFirmasFR">
 								<p:panel header="Posicion de firma #{firma.posicion}"
 									style="text-align:center" styleClass="gray">
 									<h:panelGrid columns="2">
