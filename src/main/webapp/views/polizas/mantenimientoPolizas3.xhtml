@@ -27,7 +27,7 @@
 				<p:remoteCommand id="uReten" name="uReten"
 					update=":formReten:numContrato, :formReten:beneficiario, :formReten:iSiva, formReten:tippolret, :formReten:mespolret, :formReten:iSiva, :formReten:renpolret" />
 
-				<h:panelGroup id="panel" layout="block" styleClass="sg-page">
+				<h:panelGroup id="panel" layout="block" styleClass="sg-page sg-polz">
 					<p:growl id="messagesEdit" showDetail="true" widgetVar="g" />
 
 					<p:focus context="objects" id="focusTable" />
@@ -64,31 +64,6 @@
 							<h1>Mantenimiento de Pólizas</h1>
 						</div>
 						<div class="sg-actions">
-							<span class="sg-btn-group" role="group" aria-label="Navegar pólizas">
-								<p:commandButton value="Primero" id="primero" title="Primera póliza"
-									styleClass="ui-button-outlined"
-									actionListener="#{polizaMantenimientoMB3.firstHead}"
-									disabled="#{polizaMantenimientoMB3.bloqueaBoton}" async="true"
-									update=":form1:objects, :form1:panel" icon="pi pi-step-backward"
-									onstart="PF('blockUIWidget').block();"
-									oncomplete="PF('blockUIWidget').unblock();" />
-								<p:commandButton value="Anterior" id="anterior" styleClass="ui-button-outlined"
-									update=":form1:objects, :form1:panel" async="true"
-									actionListener="#{polizaMantenimientoMB3.previusHead}"
-									icon="pi pi-chevron-left" onstart="PF('blockUIWidget').block();"
-									oncomplete="PF('blockUIWidget').unblock();" />
-								<p:commandButton value="Siguiente" id="siguiente" styleClass="ui-button-outlined"
-									actionListener="#{polizaMantenimientoMB3.nextHead}"
-									async="true" update=":form1:panel, :form1:objects"
-									icon="pi pi-chevron-right" iconPos="right" onstart="PF('blockUIWidget').block();"
-									oncomplete="PF('blockUIWidget').unblock();" />
-								<p:commandButton value="Último" id="ultimo" title="Última póliza"
-									styleClass="ui-button-outlined"
-									update=":form1:objects, :form1:panel" async="true"
-									actionListener="#{polizaMantenimientoMB3.lastHead}"
-									icon="pi pi-step-forward" iconPos="right" onstart="PF('blockUIWidget').block();"
-									oncomplete="PF('blockUIWidget').unblock();" />
-							</span>
 							<p:commandButton value="Eliminar póliza" id="pdl"
 								styleClass="ui-button-danger ui-button-outlined"
 								onclick="PF('wingetPasswor').show(); resetPassMaintenance();"
@@ -98,17 +73,10 @@
 
 					<!-- ===== Encabezado de la poliza ===== -->
 					<div class="sg-card">
-						<div class="sg-card-h">
-							<h2>Encabezado de la póliza</h2>
-							<span class="sg-note">
-								Capturó: <b><h:outputText value="#{polizaMantenimientoMB3.polien.cappol}" id="cappol" /></b>
-								&#160;·&#160; Capturando: <b><h:outputText value="#{polizaMantenimientoMB3.lockUser}" id="iduser" /></b>
-							</span>
-						</div>
 						<h:panelGroup id="pgrid1" layout="block" styleClass="sg-card-b">
 							<!-- fuera de la rejilla: p:focus genera un elemento que ocuparia una celda -->
 							<p:focus context="fecpol" id="focusFecpol" for="fecpol" />
-							<div class="sg-pol-grid">
+							<div class="sg-polz-enc">
 								<div class="sg-field">
 									<label>Año</label>
 									<h:outputText value="#{polizaMantenimientoMB3.year}" id="year" styleClass="sg-ro mono" />
@@ -149,20 +117,31 @@
 										<f:convertNumber pattern="000000" />
 									</h:inputText>
 								</div>
-								<div class="sg-field">
+								<p:commandButton value="Buscar" id="findpoliza" styleClass="ui-button-outlined"
+									actionListener="#{polizaMantenimientoMB3.findPolice}"
+									async="true" update=":form1:panel, :form1:objects"
+									icon="pi pi-search" onstart="PF('blockUIWidget').block();"
+									oncomplete="PF('blockUIWidget').unblock();" />
+								<p:commandButton value="Crear" id="newpoliza"
+									actionListener="#{polizaMantenimientoMB3.createPolicy}"
+									update="panel objects" icon="pi pi-plus"
+									onstart="PF('blockUIWidget').block();"
+									oncomplete="PF('blockUIWidget').unblock();" />
+								<div class="sg-field sg-polz-fecha">
 									<p:outputLabel for="fecpol" value="Fecha" />
-									<p:calendar id="fecpol"
+									<p:calendar id="fecpol" showOn="button"
 										value="#{polizaMantenimientoMB3.polien.fecpol}" maxlength="10"
 										locale="es" size="10" pattern="dd/MM/yyyy" required="true"
 										mask="true" requiredMessage="El campo de Fecha es requerido"
-										timeZone="" disabled="#{polizaMantenimientoMB3.activButtons}"
+										disabled="#{polizaMantenimientoMB3.activButtons}"
 										maxdate="#{polizaMantenimientoMB3.maxDate}"
 										converterMessage="La fecha debe ser en fomato de dd/MM/aaaa"
-										onblur="if(!/^(0?[1-9]|[12][0-9]|3[01])[\/\-](0?[1-9]|1[012])[\/\-]\d{4}$/.test(this.value) ){PF('g').renderMessage({summary:'Error', detail: 'El campo Fecha debe ser de formato dd/mm/aaaa.', severity: 'error'}); this.focus(); }">
+										onblur="if(/\d/.test(this.value) &amp;&amp; !/^(0?[1-9]|[12][0-9]|3[01])[\/\-](0?[1-9]|1[012])[\/\-]\d{4}$/.test(this.value) ){PF('g').renderMessage({summary:'Error', detail: 'El campo Fecha debe ser de formato dd/mm/aaaa.', severity: 'error'}); this.focus(); }">
+										<!-- Sin update/render del propio campo: PrimeFaces lanza dateSelect al perder el foco (tambien al
+										     pulsar el icono) y redibujarlo deja el calendario abierto sin navegar ni seleccionar. -->
 										<p:ajax event="dateSelect"
-											listener="#{polizaMantenimientoMB3.onDateSelect}"
-											update=":form1:fecpol" />
-										<f:ajax event="change" execute="@this" render="fecpol"
+											listener="#{polizaMantenimientoMB3.onDateSelect}" />
+										<f:ajax event="change" execute="@this"
 											listener="#{polizaMantenimientoMB3.dateChange}" />
 										<f:convertDateTime pattern="dd/MM/yyyy" />
 									</p:calendar>
@@ -176,48 +155,98 @@
 											id="staafe" size="1" maxlength="1" disabled="true" styleClass="sg-inp mono" />
 									</div>
 								</div>
-								<div class="sg-field full">
+								<div class="sg-field">
+									<span class="sg-lbl">Capturó</span>
+									<h:outputText value="#{polizaMantenimientoMB3.polien.cappol}" id="cappol" styleClass="sg-polz-usr mono" />
+								</div>
+								<div class="sg-field">
+									<span class="sg-lbl">Capturando</span>
+									<h:outputText value="#{polizaMantenimientoMB3.lockUser}" id="iduser" styleClass="sg-polz-usr mono" />
+								</div>
+							</div>
+							<div class="sg-polz-enc2 sin-datos">
+								<div class="sg-field">
 									<p:outputLabel for="concepto" value="Concepto" />
 									<h:inputTextarea
 										value="#{polizaMantenimientoMB3.polien.polclv1}" rows="2"
 										id="concepto" cols="50" styleClass="sg-inp"
 										disabled="#{polizaMantenimientoMB3.activButtons}">
-										<p:ajax event="blur" oncomplete="PF('saveConfirmWdt').show();"></p:ajax>
+										<p:ajax event="blur" listener="#{polizaMantenimientoMB3.conceptoBlur}" />
 									</h:inputTextarea>
 								</div>
+								<!-- Contrato, Factura, Proveedor y RFC: ocultos de momento (2026-12-28). Para mostrarlos de nuevo,
+								     quitar el comentario de los cuatro campos y la clase "sin-datos" del div de arriba.
+								     pgridData se conserva vacio porque la tabla lo actualiza al seleccionar un renglon. -->
+								<h:panelGroup id="pgridData" layout="block" styleClass="sg-polz-datos">
+									<!--
+									<div>
+										<span class="sg-lbl">Contrato</span>
+										<h:outputText value="#{polizaMantenimientoMB3.numcto}" title="#{polizaMantenimientoMB3.numcto}" styleClass="mono" />
+									</div>
+									<div>
+										<span class="sg-lbl">Factura</span>
+										<h:outputText value="#{polizaMantenimientoMB3.numfac}" title="#{polizaMantenimientoMB3.numfac}" styleClass="mono" />
+									</div>
+									<div>
+										<span class="sg-lbl">Proveedor</span>
+										<h:outputText value="#{polizaMantenimientoMB3.numprov}" title="#{polizaMantenimientoMB3.numprov}" styleClass="mono" />
+									</div>
+									<div>
+										<span class="sg-lbl">RFC</span>
+										<h:outputText value="#{polizaMantenimientoMB3.rfc}" title="#{polizaMantenimientoMB3.rfc}" styleClass="mono" />
+									</div>
+									-->
+								</h:panelGroup>
+							<div class="sg-polz-acc">
+								<span class="sg-btn-group sg-polz-nav" role="group" aria-label="Navegar pólizas">
+									<p:commandButton id="primero" title="Primera póliza" ariaLabel="Primera póliza"
+										styleClass="ui-button-outlined"
+										actionListener="#{polizaMantenimientoMB3.firstHead}"
+										disabled="#{polizaMantenimientoMB3.bloqueaBoton}" async="true"
+										update=":form1:objects, :form1:panel" icon="pi pi-step-backward"
+										onstart="PF('blockUIWidget').block();"
+										oncomplete="PF('blockUIWidget').unblock();" />
+									<p:commandButton id="anterior" title="Póliza anterior" ariaLabel="Póliza anterior" styleClass="ui-button-outlined"
+										update=":form1:objects, :form1:panel" async="true"
+										actionListener="#{polizaMantenimientoMB3.previusHead}"
+										icon="pi pi-chevron-left" onstart="PF('blockUIWidget').block();"
+										oncomplete="PF('blockUIWidget').unblock();" />
+									<p:commandButton id="siguiente" title="Póliza siguiente" ariaLabel="Póliza siguiente" styleClass="ui-button-outlined"
+										actionListener="#{polizaMantenimientoMB3.nextHead}"
+										async="true" update=":form1:panel, :form1:objects"
+										icon="pi pi-chevron-right" onstart="PF('blockUIWidget').block();"
+										oncomplete="PF('blockUIWidget').unblock();" />
+									<p:commandButton id="ultimo" title="Última póliza" ariaLabel="Última póliza"
+										styleClass="ui-button-outlined"
+										update=":form1:objects, :form1:panel" async="true"
+										actionListener="#{polizaMantenimientoMB3.lastHead}"
+										icon="pi pi-step-forward" onstart="PF('blockUIWidget').block();"
+										oncomplete="PF('blockUIWidget').unblock();" />
+								</span>
+								<!-- Polizas incorrectas e impresion: antes al pie de la pantalla (2026-12-30) -->
+								<h:panelGroup id="pgrid3" layout="block" styleClass="sg-polz-imp">
+									<p:commandButton value="Pólizas incorrectas" id="wrongbuton" styleClass="ui-button-outlined"
+										actionListener="#{polizaMantenimientoMB3.cleanWronPolicies}"
+										oncomplete="PF('wrongPoli').show();"
+										update=":formPolizaIncorrecta:wrongP, :formPolizaIncorrecta:wrongTable, :formPolizaIncorrecta:pgridWrongs, :formPolizaIncorrecta:wrongmes"
+										icon="pi pi-exclamation-triangle" />
+									<!-- Tipo de reporte: oculto de momento (2026-12-30). Sin el, se imprime siempre el Tipo A
+									     (valor inicial de tipoReporte en el bean). Para mostrarlo, quitar este comentario.
+									<p:outputLabel for="tipoReporte" value="Reporte" styleClass="sg-lbl" />
+									<p:selectOneRadio id="tipoReporte"
+										value="#{polizaMantenimientoMB3.tipoReporte}" unselectable="true">
+										<f:selectItem itemLabel="Tipo A" itemValue="A" />
+										<f:selectItem itemLabel="Tipo B" itemValue="B" />
+									</p:selectOneRadio>
+									-->
+									<p:commandButton value="Imprimir póliza" id="impresion"
+										actionListener="#{polizaMantenimientoMB3.createFilePdf}"
+										icon="pi pi-print"
+										oncomplete="PF('blockUIWidget').unblock();PF('impPoliza').show();"
+										onstart="PF('blockUIWidget').block();"
+										update=":formImprimirPoliza:imPoliza" />
+								</h:panelGroup>
 							</div>
-
-							<h:panelGroup id="pgridData" layout="block" styleClass="sg-fields"
-								style="grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));">
-								<div class="sg-field">
-									<span class="sg-lbl">Número de contrato</span>
-									<h:outputText value="#{polizaMantenimientoMB3.numcto}" styleClass="sg-ro mono" />
-								</div>
-								<div class="sg-field">
-									<span class="sg-lbl">Número de factura</span>
-									<h:outputText value="#{polizaMantenimientoMB3.numfac}" styleClass="sg-ro mono" />
-								</div>
-								<div class="sg-field">
-									<span class="sg-lbl">Número de proveedor</span>
-									<h:outputText value="#{polizaMantenimientoMB3.numprov}" styleClass="sg-ro mono" />
-								</div>
-								<div class="sg-field">
-									<span class="sg-lbl">RFC</span>
-									<h:outputText value="#{polizaMantenimientoMB3.rfc}" styleClass="sg-ro mono" />
-								</div>
-							</h:panelGroup>
-
-							<div class="sg-actions">
-								<p:commandButton value="Crear" id="newpoliza"
-									actionListener="#{polizaMantenimientoMB3.createPolicy}"
-									update="panel objects" icon="pi pi-plus"
-									onstart="PF('blockUIWidget').block();"
-									oncomplete="PF('blockUIWidget').unblock();" />
-								<p:commandButton value="Buscar" id="findpoliza" styleClass="ui-button-outlined"
-									actionListener="#{polizaMantenimientoMB3.findPolice}"
-									async="true" update=":form1:panel, :form1:objects"
-									icon="pi pi-search" onstart="PF('blockUIWidget').block();"
-									oncomplete="PF('blockUIWidget').unblock();" />
 							</div>
 						</h:panelGroup>
 					</div>
@@ -229,7 +258,7 @@
 							<h:panelGroup id="movAcciones" styleClass="sg-actions">
 								<p:outputLabel for="rowid" value="Renglón" styleClass="sg-lbl" />
 								<h:inputText value="#{polizaMantenimientoMB3.renglon}" id="rowid"
-									maxlength="9" styleClass="sg-inp mono" style="width: 90px; height: 32px;"
+									maxlength="9" styleClass="sg-inp mono" style="width: 72px;"
 									onkeypress="if((!this.value || 0 === this.value.length) ){ if( event.keyCode == 9 || event.keyCode == 13){return false;}}if (event.keyCode == 13){document.getElementById('form1:hideButtonRow').click(); return false}">
 									<p:keyFilter for="rowid" mask="pint"></p:keyFilter>
 								</h:inputText>
@@ -247,7 +276,7 @@
 							</h:panelGroup>
 						</div>
 						<p:focus for="objects" id="fcsObjects"></p:focus>
-						<p:dataTable id="objects" binding="#{table}" var="object" styleClass="sg-tabla-ancha"
+						<p:dataTable id="objects" binding="#{table}" var="object" styleClass="sg-polz-tabla"
 							value="#{polizaMantenimientoMB3.polideDataModel}"
 							resizableColumns="true" emptyMessage="No hay movimientos. Crea o busca una póliza para capturar sus renglones."
 							editable="#{polizaMantenimientoMB3.editableTable}"
@@ -280,7 +309,7 @@
 								oncomplete="PF('blockUIWidget').unblock();chagePage()"
 								listener="#{polizaMantenimientoMB3.changePage}" />
 
-							<p:column headerText="#" style="width:6%">
+							<p:column headerText="#" style="width:30px">
 								<p:cellEditor>
 									<f:facet name="output">
 										<h:outputText value="#{object.renpol}" id="renglon">
@@ -302,7 +331,7 @@
 								</p:cellEditor>
 							</p:column>
 
-							<p:column headerText="Cuenta" style="width:5%">
+							<p:column headerText="Cuenta" style="width:44px">
 								<p:cellEditor>
 									<f:facet name="output">
 
@@ -324,7 +353,7 @@
 								</p:cellEditor>
 							</p:column>
 
-							<p:column headerText="Scta" style="width:10%">
+							<p:column headerText="Scta" style="width:84px">
 								<p:cellEditor>
 									<f:facet name="output">
 										<h:outputText value="#{object.scta}" />
@@ -342,7 +371,7 @@
 								</p:cellEditor>
 							</p:column>
 
-							<p:column headerText="Sscta" style="width:14%">
+							<p:column headerText="Sscta" style="width:142px">
 								<p:cellEditor>
 									<f:facet name="output">
 										<h:outputText value="#{object.sscta}" />
@@ -359,7 +388,7 @@
 								</p:cellEditor>
 							</p:column>
 
-							<p:column headerText="Ssscta" style="width:5%">
+							<p:column headerText="Ssscta" style="width:46px">
 								<p:cellEditor>
 									<f:facet name="output">
 										<h:outputText value="#{object.ssscta}" />
@@ -376,7 +405,7 @@
 								</p:cellEditor>
 							</p:column>
 
-							<p:column headerText="Sssscta" style="width:5%">
+							<p:column headerText="Sssscta" style="width:54px">
 								<p:cellEditor>
 									<f:facet name="output">
 										<h:outputText value="#{object.sssscta}" />
@@ -394,10 +423,10 @@
 							</p:column>
 
 							<p:column headerText="Concepto"
-								style="width:45%; text-align: left !important;">
+								style="text-align: left !important;">
 								<p:cellEditor>
 									<f:facet name="output">
-										<h:outputText value="#{object.concep}" id="conceptoId"
+										<h:outputText value="#{object.concep}" id="conceptoId" title="#{object.concep}"
 											style="text-align: left !important;" />
 									</f:facet>
 									<f:facet name="input">
@@ -410,7 +439,7 @@
 								</p:cellEditor>
 							</p:column>
 
-							<p:column headerText="RefPol" style="width:10%">
+							<p:column headerText="RefPol" style="width:52px">
 								<p:cellEditor>
 									<f:facet name="output">
 										<h:outputText value="#{object.refpol}">
@@ -431,7 +460,7 @@
 
 							</p:column>
 
-							<p:column headerText="Dn" style="width:4%">
+							<p:column headerText="Dn" style="width:18px">
 								<p:cellEditor>
 									<f:facet name="output">
 										<h:outputText value="#{object.dn}" />
@@ -447,7 +476,7 @@
 								</p:cellEditor>
 							</p:column>
 
-							<p:column headerText="Cargo" style="width:12%">
+							<p:column headerText="Cargo" style="width:98px; text-align: right;">
 								<p:cellEditor>
 									<f:facet name="output">
 										<h:outputText value="#{object.canpol}" style="float:right;">
@@ -466,7 +495,7 @@
 								</p:cellEditor>
 							</p:column>
 
-							<p:column headerText="Abono" style="width:12%">
+							<p:column headerText="Abono" style="width:98px; text-align: right;">
 								<p:cellEditor>
 									<f:facet name="output">
 										<h:outputText value="#{object.canpolh}" style="float:right;">
@@ -485,7 +514,7 @@
 								</p:cellEditor>
 							</p:column>
 
-							<p:column headerText="Cuenta Adicional" style="width:5%">
+							<p:column headerText="Cta. ad." title="Cuenta adicional" style="width:48px">
 								<p:cellEditor>
 									<f:facet name="output">
 										<h:outputText value="#{object.cuenta1}" />
@@ -500,7 +529,7 @@
 								</p:cellEditor>
 							</p:column>
 
-							<p:column width="5%">
+							<p:column style="width:44px">
 								<p:rowEditor></p:rowEditor>
 							</p:column>
 							<p:column visible="false">
@@ -509,7 +538,6 @@
 								</p:row>
 							</p:column>
 						</p:dataTable>
-					</div>
 
 					<!-- botones ocultos que la pagina y el bean disparan por JavaScript -->
 					<div class="sg-oculto" aria-hidden="true">
@@ -545,196 +573,149 @@
 					</div>
 
 					<!-- ===== Concepto y cuenta del renglon / sumas ===== -->
-					<h:panelGroup id="pgrid2" layout="block" styleClass="sg-pol-bottom">
-						<div class="sg-card">
-							<div class="sg-card-b" style="gap: 14px;">
-								<div class="sg-field">
-									<p:outputLabel for="polclv1" value="Nombre del concepto" />
-									<h:inputText value="#{polizaMantenimientoMB3.nomSelectedConcept}"
-										id="polclv1" size="110" maxlength="100" disabled="true" styleClass="sg-inp" />
-								</div>
-								<div class="sg-field">
-									<p:outputLabel for="nomcta" value="Nombre de la cuenta" />
-									<h:inputText value="#{polizaMantenimientoMB3.nomSelectedAcc}"
-										id="nomcta" size="110" maxlength="80" disabled="true" styleClass="sg-inp" />
-								</div>
-								<p:selectBooleanCheckbox id="repeatConcept"
-									value="#{polizaMantenimientoMB3.repeatConcept}"
-									itemLabel="Repetir concepto en el siguiente renglón">
-									<p:ajax update="repeatConcept" />
-								</p:selectBooleanCheckbox>
+					<h:panelGroup id="pgrid2" layout="block" styleClass="sg-polz-res">
+						<div class="sg-polz-det">
+							<div class="sg-field">
+								<p:outputLabel for="polclv1" value="Concepto" />
+								<h:inputText value="#{polizaMantenimientoMB3.nomSelectedConcept}"
+									id="polclv1" size="110" maxlength="100" disabled="true" styleClass="sg-inp" />
 							</div>
+							<div class="sg-field">
+								<p:outputLabel for="nomcta" value="Cuenta" />
+								<h:inputText value="#{polizaMantenimientoMB3.nomSelectedAcc}"
+									id="nomcta" size="110" maxlength="80" disabled="true" styleClass="sg-inp" />
+							</div>
+							<p:selectBooleanCheckbox id="repeatConcept"
+								value="#{polizaMantenimientoMB3.repeatConcept}"
+								itemLabel="Repetir concepto en el siguiente renglón">
+								<p:ajax update="repeatConcept" />
+							</p:selectBooleanCheckbox>
 						</div>
-						<div class="sg-card">
-							<div class="sg-card-b">
-								<div class="sg-totals">
-									<span></span><span class="h">Cargo</span><span class="h">Abono</span>
-									<span class="sg-lbl">Suma</span>
-									<h:inputText value="#{polizaMantenimientoMB3.polien.cdebe}"
-										id="sumaa" disabled="true" size="15" maxlength="15" styleClass="v">
-										<f:convertNumber pattern="###,###,##0.00" type="number" />
-									</h:inputText>
-									<h:inputText id="sumac"
-										value="#{polizaMantenimientoMB3.polien.chaber}" size="15"
-										maxlength="15" disabled="true" styleClass="v">
-										<f:convertNumber pattern="###,###,##0.00" type="number" />
-									</h:inputText>
-									<span class="sg-lbl">Suma 8000</span>
-									<h:inputText value="#{polizaMantenimientoMB3.polien.ctc600}"
-										id="sumaA8000" disabled="true" size="15" maxlength="15" styleClass="v">
-										<f:convertNumber pattern="###,###,##0.00" type="number" />
-									</h:inputText>
-									<h:inputText value="#{polizaMantenimientoMB3.polien.cta600}"
-										id="sumaB8000" disabled="true" size="15" maxlength="15" styleClass="v">
-										<f:convertNumber pattern="###,###,##0.00" type="number" />
-									</h:inputText>
-								</div>
-							</div>
+						<div class="sg-totals">
+							<span></span><span class="h">Cargo</span><span class="h">Abono</span>
+							<span class="sg-lbl">Suma</span>
+							<h:inputText value="#{polizaMantenimientoMB3.polien.cdebe}"
+								id="sumaa" disabled="true" size="15" maxlength="15" styleClass="v">
+								<f:convertNumber pattern="###,###,##0.00" type="number" />
+							</h:inputText>
+							<h:inputText id="sumac"
+								value="#{polizaMantenimientoMB3.polien.chaber}" size="15"
+								maxlength="15" disabled="true" styleClass="v">
+								<f:convertNumber pattern="###,###,##0.00" type="number" />
+							</h:inputText>
+							<span class="sg-lbl">Suma 8000</span>
+							<h:inputText value="#{polizaMantenimientoMB3.polien.ctc600}"
+								id="sumaA8000" disabled="true" size="15" maxlength="15" styleClass="v">
+								<f:convertNumber pattern="###,###,##0.00" type="number" />
+							</h:inputText>
+							<h:inputText value="#{polizaMantenimientoMB3.polien.cta600}"
+								id="sumaB8000" disabled="true" size="15" maxlength="15" styleClass="v">
+								<f:convertNumber pattern="###,###,##0.00" type="number" />
+							</h:inputText>
 						</div>
 					</h:panelGroup>
 
-					<!-- ===== Polizas incorrectas e impresion ===== -->
-					<h:panelGroup id="pgrid3" layout="block" styleClass="sg-card">
-						<div class="sg-card-b sg-pol-foot">
-							<p:commandButton value="Pólizas incorrectas" id="wrongbuton" styleClass="ui-button-outlined"
-								actionListener="#{polizaMantenimientoMB3.cleanWronPolicies}"
-								oncomplete="PF('wrongPoli').show();"
-								update=":formPolizaIncorrecta:wrongP, :formPolizaIncorrecta:wrongTable, :formPolizaIncorrecta:pgridWrongs, :formPolizaIncorrecta:wrongmes"
-								icon="pi pi-exclamation-triangle" />
-							<div class="sg-actions">
-								<p:outputLabel for="tipoReporte" value="Tipo de reporte" styleClass="sg-lbl" />
-								<p:selectOneRadio id="tipoReporte"
-									value="#{polizaMantenimientoMB3.tipoReporte}" unselectable="true">
-									<f:selectItem itemLabel="Tipo A" itemValue="A" />
-									<f:selectItem itemLabel="Tipo B" itemValue="B" />
-								</p:selectOneRadio>
-								<p:commandButton value="Imprimir póliza" id="impresion"
-									actionListener="#{polizaMantenimientoMB3.createFilePdf}"
-									icon="pi pi-print"
-									oncomplete="PF('blockUIWidget').unblock();PF('impPoliza').show();"
-									onstart="PF('blockUIWidget').block();"
-									update=":formImprimirPoliza:imPoliza" />
-							</div>
-						</div>
-					</h:panelGroup>
+					</div>
 
 				</h:panelGroup>
 			</h:form>
 
-			<h:form id="formImprimirPoliza" styleClass="green">
-				<p:dialog header="Imprimir Poliza" id="imPoliza"
-					widgetVar="impPoliza" width="800" height="500">
-					<!-- 					<p:media id="pdfContent" 
-						value="#{polizaMantenimientoMB3.filePdfPath}" width="100%"
-						height="500" player="pdf">
-					</p:media>
-					-->
-
+			<!-- ===== Ventanas emergentes: datos arriba, botones al pie a la derecha (estilos .sg-dlg) ===== -->
+			<h:form id="formImprimirPoliza">
+				<p:dialog header="Imprimir póliza" id="imPoliza" styleClass="sg-dlg sg-dlg-pdf"
+					widgetVar="impPoliza" width="900">
 					<object type="application/pdf"
 						data="#{request.contextPath}/GetFileInline?uuid=#{polizaMantenimientoMB3.uuid}&amp;filename=#{polizaMantenimientoMB3.endFilename}"
-						height="380px" width="100%"> Tu browser no puede
-						desplegar el PDF, Descargarlo directamente. </object>
+						width="100%">El navegador no puede mostrar el PDF; descárgalo directamente.</object>
 				</p:dialog>
 			</h:form>
 
-			<h:form id="formConfirmDate" styleClass="green">
-				<p:dialog id="saveConfirmDate" widgetVar="saveConfirmDateWdt"
-					header="Confirma" modal="true" styleClass="green">
-					<p:panelGrid id="pgridSaveUpdateDate" columns="1" layout="tabular">
-						<h:outputText
-							value="¿Desea guardar los cambios al encabezado de la p&oacute;liza?" />
-						<center>
-							<p:panelGrid id="pgridSaveUpdateDateButtons" columns="2" layout="tabular">
-								<p:commandButton value="Guardar"
-									update=":form1:messagesEdit, :form1:panel, form1:objects"
-									actionListener="#{polizaMantenimientoMB3.saveUpdateDate}"
-									oncomplete="PF('saveConfirmDateWdt').hide();" />
-								<p:commandButton value="Cancelar"
+			<h:form id="formConfirmDate">
+				<p:dialog id="saveConfirmDate" widgetVar="saveConfirmDateWdt" header="Guardar cambios" modal="true"
+					resizable="false" width="420" styleClass="sg-dlg">
+					<p>¿Desea guardar los cambios al encabezado de la póliza?</p>
+					<h:panelGroup id="pgridSaveUpdateDateButtons" layout="block" styleClass="sg-dlg-pie">
+						<p:commandButton value="Cancelar" styleClass="ui-button-flat"
 									update=":form1:messagesEdit, :form1:panel, :form1:objects, :form1:fecpol"
 									oncomplete="PF('saveConfirmDateWdt').hide();"
 									actionListener="#{polizaMantenimientoMB3.cancelSaveUpdateDate}" />
-							</p:panelGrid>
-						</center>
-					</p:panelGrid>
+						<p:commandButton value="Guardar"
+									update=":form1:messagesEdit, :form1:panel, form1:objects"
+									actionListener="#{polizaMantenimientoMB3.saveUpdateDate}"
+									oncomplete="PF('saveConfirmDateWdt').hide();" />
+					</h:panelGroup>
 				</p:dialog>
 			</h:form>
 
-			<h:form id="formSaveConfirm" styleClass="green">
-				<p:dialog id="saveConfirm" widgetVar="saveConfirmWdt"
-					header="Confirma" modal="true" styleClass="green">
-					<p:panelGrid id="pgridSaveUpdate" columns="1" layout="tabular">
-						<h:outputText
-							value="¿Desea guardar los cambios al encabezado de la p&oacute;liza?" />
-						<center>
-							<p:panelGrid id="pgridSaveUpdateButtons" columns="2" layout="tabular">
-								<p:commandButton value="Guardar"
+			<h:form id="formSaveConfirm">
+				<p:dialog id="saveConfirm" widgetVar="saveConfirmWdt" header="Guardar cambios" modal="true"
+					resizable="false" width="420" styleClass="sg-dlg">
+					<p>¿Desea guardar los cambios al encabezado de la póliza?</p>
+					<h:panelGroup id="pgridSaveUpdateButtons" layout="block" styleClass="sg-dlg-pie">
+						<p:commandButton value="Cancelar" styleClass="ui-button-flat"
+									update=":form1:messagesEdit, :form1:panel, form1:objects"
+									actionListener="#{polizaMantenimientoMB3.cancelSaveUpdateDate}"
+									oncomplete="PF('saveConfirmWdt').hide();" />
+						<p:commandButton value="Guardar"
 									update=":form1:messagesEdit, :form1:panel, form1:objects"
 									actionListener="#{polizaMantenimientoMB3.saveUpdate}"
 									oncomplete="PF('saveConfirmWdt').hide();" />
-								<p:commandButton value="Cancelar"
-									update=":form1:messagesEdit, :form1:panel, form1:objects"
-									oncomplete="PF('saveConfirmWdt').hide();" />
-							</p:panelGrid>
-						</center>
-					</p:panelGrid>
+					</h:panelGroup>
 				</p:dialog>
 			</h:form>
 
-			<h:form id="formPanelValida" styleClass="green">
-				<p:dialog id="panelValida" widgetVar="wingetPasswor"
-					header="Valida Password" modal="true" styleClass="green">
-					<p:panelGrid id="pgridpass" columns="2" layout="tabular">
-						<h:outputText value="Password Administrador" />
-						<h:inputSecret id="validatePass"
+			<h:form id="formPanelValida">
+				<p:dialog id="panelValida" widgetVar="wingetPasswor" header="Eliminar póliza" modal="true"
+					resizable="false" width="380" styleClass="sg-dlg">
+					<div class="sg-field">
+						<p:outputLabel for="validatePass" value="Contraseña de administrador" />
+						<h:inputSecret id="validatePass" styleClass="sg-inp"
 							value="#{polizaMantenimientoMB3.password}"
 							onkeypress="if(event.keyCode == 27) {PF('wingetPasswor').hide(); return false;}" />
-						<h:outputText value="" />
+					</div>
+					<div class="sg-dlg-pie">
+						<p:commandButton value="Cancelar" type="button" styleClass="ui-button-flat"
+							onclick="PF('wingetPasswor').hide(); resetPassMaintenance();" />
 						<p:commandButton value="Validar"
 							update=":form1:messagesEdit, :form1:panel, form1:objects"
 							actionListener="#{polizaMantenimientoMB3.isPassvalidate}"
 							onstart="PF('wingetPasswor').hide(); PF('blockUIWidget').block();"
 							oncomplete="PF('blockUIWidget').unblock(); resetPassMaintenance();" />
-					</p:panelGrid>
+					</div>
 				</p:dialog>
 			</h:form>
 
-			<h:form id="formFlujoEfectivo" styleClass="green">
+			<h:form id="formFlujoEfectivo">
 				<p:focus context="formFlujoEfectivo" />
-				<p:dialog id="ff" widgetVar="flujoefectivo" modal="true" width="570"
-					height="410" closable="false" resizable="false">
-					<p:commandButton id="hideButtonFlowRow"
+				<p:dialog id="ff" widgetVar="flujoefectivo" header="Flujo de efectivo" modal="true" width="600"
+					closable="false" resizable="false" styleClass="sg-dlg">
+					<div class="sg-oculto" aria-hidden="true">
+						<p:commandButton id="hideButtonFlowRow"
 						actionListener="#{polizaMantenimientoMB3.checkCatflu}"
 						update=":formFlujoEfectivo:ctafluTable"
 						style="visibility: hidden;" />
-					<p:panelGrid columns="8" layout="tabular">
-						<h:outputText value="Tipo:" />
-						<h:inputText value="#{polizaMantenimientoMB3.tippolflu}"
-							id="tippolflu" size="2" maxlength="2" disabled="true" />
-						<h:outputText value="Mes:" />
-						<h:inputText value="#{polizaMantenimientoMB3.mespolflu}"
-							id="mespolflu" size="2" maxlength="2" disabled="true" />
-						<h:outputText value="Numero:" />
-						<h:inputText value="#{polizaMantenimientoMB3.conpolflu}"
-							id="conpolflu" size="4" maxlength="4" disabled="true">
-							<f:convertNumber pattern="0000" />
-						</h:inputText>
-						<h:outputText value="Rengl&oacute;n:" />
-						<h:inputText value="#{polizaMantenimientoMB3.renpolflu}"
-							id="renpolflu" size="2" maxlength="2" disabled="true" />
-					</p:panelGrid>
+					</div>
+					<div class="sg-dlg-ref">
+						<span><label>Tipo</label><h:inputText value="#{polizaMantenimientoMB3.tippolflu}" id="tippolflu" size="2" maxlength="2" disabled="true" styleClass="mono" /></span>
+						<span><label>Mes</label><h:inputText value="#{polizaMantenimientoMB3.mespolflu}" id="mespolflu" size="2" maxlength="2" disabled="true" styleClass="mono" /></span>
+						<span><label>Número</label><h:inputText value="#{polizaMantenimientoMB3.conpolflu}" id="conpolflu" size="4" maxlength="4" disabled="true" styleClass="mono"><f:convertNumber pattern="0000" /></h:inputText></span>
+						<span><label>Renglón</label><h:inputText value="#{polizaMantenimientoMB3.renpolflu}" id="renpolflu" size="2" maxlength="2" disabled="true" styleClass="mono" /></span>
+					</div>
 					<p:messages for="errorMsg" id="errorMsg" closable="true"
 						showDetail="true" />
-					<br />
+					<div class="sg-actions">
+						<p:commandButton value="Agregar" icon="pi pi-plus"
+								actionListener="#{polizaMantenimientoMB3.addAction}" id="add"
+								update=":formFlujoEfectivo:ctafluTable" />
+						<p:commandButton value="Borrar" icon="pi pi-trash" styleClass="ui-button-danger ui-button-outlined"
+								actionListener="#{polizaMantenimientoMB3.removeListFl}"
+								id="deleteFlowRow"
+								update=":formFlujoEfectivo:errorMsg, :formFlujoEfectivo:ctafluTable, :formFlujoEfectivo:sumaflujobuff" />
+					</div>
 					<p:dataTable widgetVar="ctafluTableWgt"
 						selection="#{polizaMantenimientoMB3.polifl2}" id="ctafluTable"
-						var="o" value="#{polizaMantenimientoMB3.orderlist}"
-						styleClass="et_datatable" emptyMessage="No hay registros"
-						editable="true" selectionMode="single" rowKey="#{o.index}"
-						scrollRows="5" scrollable="true" scrollHeight="100"
-						style="margin-bottom:20px">
-						<f:facet name="header">  
-			                       Flujo de Efectivo
-			                    </f:facet>
+						var="o" value="#{polizaMantenimientoMB3.orderlist}" emptyMessage="Sin claves de flujo. Usa Agregar para capturar la primera."
+						editable="true" selectionMode="single" rowKey="#{o.index}" scrollable="true" scrollHeight="170">
 
 						<p:ajax event="rowEditInit"
 							listener="#{polizaMantenimientoMB3.onEditInit}"></p:ajax>
@@ -745,7 +726,7 @@
 							listener="#{polizaMantenimientoMB3.onCancel}"
 							update=":formFlujoEfectivo:errorMsg" />
 
-						<p:column width="15%">
+						<p:column width="25%">
 							<f:facet name="header">
 								<h:outputText value="Clave" />
 							</f:facet>
@@ -766,7 +747,7 @@
 							</p:cellEditor>
 						</p:column>
 
-						<p:column>
+						<p:column style="text-align: right;">
 							<f:facet name="header">
 								<h:outputText value="Cantidad" />
 							</f:facet>
@@ -789,50 +770,36 @@
 							</p:cellEditor>
 						</p:column>
 
-						<p:column width="10%">
+						<p:column width="15%">
 							<p:rowEditor />
 						</p:column>
 
 					</p:dataTable>
-
-					<br />
-					<h:outputText value="Total concepto:" />
-					<h:inputText value="#{polizaMantenimientoMB3.sumaFf}"
-						id="sumaflujoe" disabled="true" style="text-align: rigth">
+					<div class="sg-dlg-sumas sg-totals">
+						<span class="sg-lbl">Total del concepto</span>
+						<h:inputText value="#{polizaMantenimientoMB3.sumaFf}"
+						id="sumaflujoe" disabled="true" styleClass="v">
 						<f:convertNumber pattern="###,###,##0.00" />
 					</h:inputText>
-
-					<h:outputText value="Suma:" />
-					<h:inputText value="#{polizaMantenimientoMB3.sumaFfBuff}"
-						id="sumaflujobuff" disabled="true" style="text-align: rigth">
+						<span class="sg-lbl">Suma capturada</span>
+						<h:inputText value="#{polizaMantenimientoMB3.sumaFfBuff}"
+						id="sumaflujobuff" disabled="true" styleClass="v">
 						<f:convertNumber pattern="###,###,##0.00" />
 					</h:inputText>
-					<br />
-					<br />
-					<center>
-						<p:panelGrid columns="4" layout="tabular">
-							<p:commandButton value="Agregar"
-								actionListener="#{polizaMantenimientoMB3.addAction}" id="add"
-								update=":formFlujoEfectivo:ctafluTable">
-
-							</p:commandButton>
-							<p:commandButton value="Borrar"
-								actionListener="#{polizaMantenimientoMB3.removeListFl}"
-								id="deleteFlowRow"
-								update=":formFlujoEfectivo:errorMsg, :formFlujoEfectivo:ctafluTable, :formFlujoEfectivo:sumaflujobuff" />
-
-							<p:commandButton value="Salir" id="salir"
+					</div>
+					<div class="sg-dlg-pie">
+						<p:commandButton value="Salir" id="salir"
 								actionListener="#{polizaMantenimientoMB3.onExitFlow}"
 								update=":formFlujoEfectivo:errorMsg" />
-						</p:panelGrid>
-					</center>
+					</div>
 				</p:dialog>
 			</h:form>
 
-			<h:form id="formCuentas" styleClass="green">
+			<h:form id="formCuentas">
 				<p:dialog id="concuentas" widgetVar="cuentascon" width="1000"
-					modal="true" height="480" header="Consulta de Cuentas">
-					<p:dataTable id="tcuentas" var="object3" styleClass="et_datatable"
+					modal="true" header="Consulta de cuentas" styleClass="sg-dlg">
+					<p class="sg-note">Haz doble clic en una cuenta para llevarla al renglón.</p>
+					<p:dataTable id="tcuentas" var="object3"
 						resizableColumns="true" widgetVar="tbCuentas"
 						value="#{polizaMantenimientoMB3.cuentaPolizaDataModel}"
 						lazy="true" selectionMode="single" emptyMessage="No hay registros"
@@ -844,136 +811,108 @@
 							oncomplete="PF('cuentascon').hide();"></p:ajax>
 
 						<p:column headerText="Cuenta" filterMatchMode="startsWith"
-							filterBy="#{object3.cuenta}" width="6%" filterMaxLength="4">
+							filterBy="#{object3.cuenta}" width="7%" filterMaxLength="4">
 							<h:outputText value="#{object3.cuenta}" />
 						</p:column>
 
 						<p:column headerText="Scuenta" filterMaxLength="15"
 							filterBy="#{object3.scuenta}" filterMatchMode="startsWith"
-							width="15%">
+							width="14%">
 							<h:outputText value="#{object3.scuenta}" />
 						</p:column>
-						<p:column headerText="Sscuenta" width="19%">
+						<p:column headerText="Sscuenta" width="18%">
 							<h:outputText value="#{object3.sscuenta}" />
 						</p:column>
 
-						<p:column headerText="Ssscuenta" width="7%">
+						<p:column headerText="Ssscuenta" width="10%">
 							<h:outputText value="#{object3.ssscuenta}" />
 						</p:column>
-						<p:column headerText="Sssscuenta" width="8%">
+						<p:column headerText="Sssscuenta" width="11%">
 							<h:outputText value="#{object3.sssscuenta}" />
 						</p:column>
 
-						<p:column headerText="Nombre Cuenta" width="50%">
-							<h:outputText value="#{object3.nomcta}" style="float:left;" />
+						<p:column headerText="Nombre Cuenta" width="40%">
+							<h:outputText value="#{object3.nomcta}" />
 						</p:column>
 					</p:dataTable>
 				</p:dialog>
 			</h:form>
 
-			<h:form id="formPolizaIncorrecta" styleClass="green">
-				<p:dialog header="P&oacute;lizas Incorrectas" widgetVar="wrongPoli"
-					id="wrongP" width="800" height="405">
-					<p:messages id="messages" showDetail="true"
-						closable="true"><p:autoUpdate/></p:messages>
-					<center>
-						<p:panelGrid columns="3" id="pgridWrongs" layout="tabular">
-							<h:outputText value="Mes:" />
-							<h:inputText value="#{polizaMantenimientoMB3.me}" id="wrongmes"
+			<h:form id="formPolizaIncorrecta">
+				<p:dialog header="Pólizas incorrectas" widgetVar="wrongPoli" id="wrongP" width="860" styleClass="sg-dlg">
+					<p:messages id="messages" showDetail="true" closable="true"><p:autoUpdate /></p:messages>
+					<h:panelGroup id="pgridWrongs" layout="block" styleClass="sg-actions">
+						<p:outputLabel for="wrongmes" value="Mes" styleClass="sg-lbl" />
+						<h:inputText value="#{polizaMantenimientoMB3.me}" id="wrongmes" styleClass="sg-inp mono"
 								size="2" maxlength="2" />
-							<p:commandButton value="Buscar" id="wserach"
-								icon="ui-icon-search"
+						<p:commandButton value="Buscar" id="wserach"
+								icon="pi pi-search"
 								actionListener="#{polizaMantenimientoMB3.findWrongPolicy}"
 								update=":formPolizaIncorrecta:wrongTable" />
-						</p:panelGrid>
-						<p:dataTable id="wrongTable" var="object2"
-							value="#{polizaMantenimientoMB3.listIncorrectas}"
-							styleClass="et_datatable" emptyMessage="No hay registros"
+					</h:panelGroup>
+					<p:dataTable id="wrongTable" var="object2"
+							value="#{polizaMantenimientoMB3.listIncorrectas}" emptyMessage="No hay registros"
 							editable="true" paginator="true" rows="10"
 							paginatorTemplate="{CurrentPageReport}  {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}">
 
-							<p:column headerText="Tipo" width="5%">
-								<center>
-									<h:outputText value="#{object2.tippol}"
-										style="text-align:center;" />
-								</center>
+							<p:column headerText="Tipo" width="7%">
+									<h:outputText value="#{object2.tippol}" />
 							</p:column>
-							<p:column headerText="Mes" width="5%">
-								<center>
+							<p:column headerText="Mes" width="7%">
 									<h:outputText value="#{object2.mespol}" />
-								</center>
 							</p:column>
-							<p:column headerText="N&uacute;mero" width="5%">
-								<center>
+							<p:column headerText="Número" width="11%">
 									<h:outputText value="#{object2.conpol}" />
-								</center>
 							</p:column>
-							<p:column headerText="Suma  Debe" width="10%">
-								<h:outputText value="#{object2.sdebe}" style="float:right;">
+							<p:column headerText="Suma Debe" width="15%" style="text-align: right;">
+								<h:outputText value="#{object2.sdebe}">
 									<f:convertNumber pattern="###,###,##0.00" type="number" />
 								</h:outputText>
 							</p:column>
-							<p:column headerText="Suma Haber" width="10%">
-								<h:outputText value="#{object2.shaber}" style="float:right;">
+							<p:column headerText="Suma Haber" width="15%" style="text-align: right;">
+								<h:outputText value="#{object2.shaber}">
 									<f:convertNumber pattern="###,###,##0.00" type="number" />
 								</h:outputText>
 							</p:column>
-							<p:column headerText="Cargo 8000" width="10%">
-								<h:outputText value="#{object2.ctc6000}" style="float:right;">
+							<p:column headerText="Cargo 8000" width="15%" style="text-align: right;">
+								<h:outputText value="#{object2.ctc6000}">
 									<f:convertNumber pattern="###,###,##0.00" type="number" />
 								</h:outputText>
 							</p:column>
-							<p:column headerText="Abono 8000" width="10%">
-								<h:outputText value="#{object2.cta6000}" style="float:right;">
+							<p:column headerText="Abono 8000" width="15%" style="text-align: right;">
+								<h:outputText value="#{object2.cta6000}">
 									<f:convertNumber pattern="###,###,##0.00" type="number" />
 								</h:outputText>
 							</p:column>
 
-							<p:column headerText="Capturo" width="10%">
-								<h:outputText value="#{object2.cappol}" style="float:right;" />
+							<p:column headerText="Capturó" width="15%">
+								<h:outputText value="#{object2.cappol}" />
 
 							</p:column>
 						</p:dataTable>
-					</center>
 				</p:dialog>
 			</h:form>
 
 			<h:form id="formConfirmFF">
-				<p:dialog id="ffConfirm" widgetVar="ffConfirmWdt" header="Confirma"
-					modal="true" styleClass="green">
-					<p:panelGrid columns="8" layout="tabular">
-						<h:outputText value="Tipo:" />
-						<h:inputText value="#{polizaMantenimientoMB3.tippolflu}"
-							id="tippolRete" size="2" maxlength="2" disabled="true" />
-						<h:outputText value="Mes:" />
-						<h:inputText value="#{polizaMantenimientoMB3.mespolflu}"
-							id="mespolRete" size="2" maxlength="2" disabled="true" />
-						<h:outputText value="Numero:" />
-						<h:inputText value="#{polizaMantenimientoMB3.conpolflu}"
-							id="conpolRete" size="4" maxlength="4" disabled="true">
-							<f:convertNumber pattern="0000" />
-						</h:inputText>
-						<h:outputText value="Rengl&oacute;n:" />
-						<h:inputText value="#{polizaMantenimientoMB3.renpolflu}"
-							id="renpolRete" size="2" maxlength="2" disabled="true" />
-					</p:panelGrid>
-					<p:panelGrid id="pgridFfConfirm" columns="1" layout="tabular">
-						<h:outputText
-							value="El concepto tiene flujo de efectivo. ¿Desea editarlo?" />
-						<center>
-							<p:panelGrid id="pgridSaveUpdateButtons" columns="2" layout="tabular">
-								<p:commandButton value="Aceptar"
+				<p:dialog id="ffConfirm" widgetVar="ffConfirmWdt" header="Flujo de efectivo"
+					modal="true" resizable="false" width="440" styleClass="sg-dlg">
+					<div class="sg-dlg-ref">
+						<span><label>Tipo</label><h:inputText value="#{polizaMantenimientoMB3.tippolflu}" id="tippolRete" size="2" maxlength="2" disabled="true" styleClass="mono" /></span>
+						<span><label>Mes</label><h:inputText value="#{polizaMantenimientoMB3.mespolflu}" id="mespolRete" size="2" maxlength="2" disabled="true" styleClass="mono" /></span>
+						<span><label>Número</label><h:inputText value="#{polizaMantenimientoMB3.conpolflu}" id="conpolRete" size="4" maxlength="4" disabled="true" styleClass="mono"><f:convertNumber pattern="0000" /></h:inputText></span>
+						<span><label>Renglón</label><h:inputText value="#{polizaMantenimientoMB3.renpolflu}" id="renpolRete" size="2" maxlength="2" disabled="true" styleClass="mono" /></span>
+					</div>
+					<p>El concepto tiene flujo de efectivo. ¿Desea editarlo?</p>
+					<h:panelGroup id="pgridSaveUpdateButtons" layout="block" styleClass="sg-dlg-pie">
+						<p:commandButton value="Cancelar" styleClass="ui-button-flat"
+									update=":form1:messagesEdit, :form1:panel, form1:objects"
+									oncomplete="PF('ffConfirmWdt').hide();" />
+						<p:commandButton value="Aceptar"
 									update=":formFlujoEfectivo:ctafluTable, :formFlujoEfectivo:tippolflu, :formFlujoEfectivo:mespolflu, :formFlujoEfectivo:conpolflu, :formFlujoEfectivo:sumaflujoe, :formFlujoEfectivo:renpolflu"
 									onstart="PF('flujoefectivo').show();"
 									oncomplete="PF('ffConfirmWdt').hide();" />
-								<p:commandButton value="Cancelar"
-									update=":form1:messagesEdit, :form1:panel, form1:objects"
-									oncomplete="PF('ffConfirmWdt').hide();" />
-							</p:panelGrid>
-						</center>
-					</p:panelGrid>
+					</h:panelGroup>
 				</p:dialog>
-
 
 				<h:outputScript id="handleCloseScript" target="body">					
 					$(window).on('unload', function(){						
@@ -981,60 +920,36 @@
 					});
 				</h:outputScript>
 			</h:form>
+
 			<h:form id="formReten">
 				<p:growl id="msgReten" showDetail="true" sticky="true" />
-
-
-				<p:dialog id="dlgRetenciones" widgetVar="retencionesDlg"
-					header="Recuadro de Retenciones C.M.I.C." modal="true"
-					styleClass="green">
-
-					<p:panelGrid columns="8"
-						styleClass="col-centered row-centered ui-noborder" layout="tabular">
-						<h:outputText value="Tipo:" />
-						<h:inputText value="#{polizaMantenimientoMB3.tippolReten}"
-							id="tippolret" size="2" maxlength="2" disabled="true" />
-						<h:outputText value="Mes:" />
-						<h:inputText value="#{polizaMantenimientoMB3.mespolReten}"
-							id="mespolret" size="2" maxlength="2" disabled="true" />
-						<h:outputText value="Numero:" />
-						<h:inputText value="#{polizaMantenimientoMB3.conpolReten}"
-							id="conpolret" size="4" maxlength="4" disabled="true">
-							<f:convertNumber pattern="0000" />
-						</h:inputText>
-						<h:outputText value="Rengl&oacute;n:" />
-						<h:inputText value="#{polizaMantenimientoMB3.rengloRen}"
-							id="renpolret" size="2" maxlength="2" disabled="true" />
-					</p:panelGrid>
-					<p:panelGrid columns="2"
-						styleClass="col-centered row-centered ui-noborder" layout="tabular">
-						<p:row>
-							<p:outputLabel value="IMPORTE SIN IVA" />
-						</p:row>
-						<p:row>
+				<p:dialog id="dlgRetenciones" widgetVar="retencionesDlg" header="Retenciones C.M.I.C."
+					modal="true" width="480" styleClass="sg-dlg">
+					<div class="sg-dlg-ref">
+						<span><label>Tipo</label><h:inputText value="#{polizaMantenimientoMB3.tippolReten}" id="tippolret" size="2" maxlength="2" disabled="true" styleClass="mono" /></span>
+						<span><label>Mes</label><h:inputText value="#{polizaMantenimientoMB3.mespolReten}" id="mespolret" size="2" maxlength="2" disabled="true" styleClass="mono" /></span>
+						<span><label>Número</label><h:inputText value="#{polizaMantenimientoMB3.conpolReten}" id="conpolret" size="4" maxlength="4" disabled="true" styleClass="mono"><f:convertNumber pattern="0000" /></h:inputText></span>
+						<span><label>Renglón</label><h:inputText value="#{polizaMantenimientoMB3.rengloRen}" id="renpolret" size="2" maxlength="2" disabled="true" styleClass="mono" /></span>
+					</div>
+					<div class="sg-dlg-form">
+						<div class="sg-field">
+							<p:outputLabel for="iSiva" value="Importe sin IVA" indicateRequired="false" />
 							<p:inputNumber id="iSiva"
 								value="#{polizaMantenimientoMB3.tcRetencione.importeSinIva}"
 								maxValue="900" maxlength="4" symbol="%" symbolPosition="s"
 								required="true" emptyValue="empty" />
-						</p:row>
-
-						<p:row>
-							<p:outputLabel value="NUMERO DE CONTRATO" />
-						</p:row>
-						<p:row style="text-align: left;">
+						</div>
+						<div class="sg-field">
+							<p:outputLabel for="numContrato" value="Número de contrato" indicateRequired="false" />
 							<p:inputText id="numContrato" maxlength="30" size="30"
 								value="#{polizaMantenimientoMB3.tcRetencione.numContrato}"
 								onkeyup="this.value=this.value.toUpperCase();" required="true"
 								requiredMessage="Los Datos del Numero de Contrato son Obligatorios">
 								<p:keyFilter regEx="/[0-9A-Z]/i" />
 							</p:inputText>
-
-
-						</p:row>
-						<p:row>
-							<p:outputLabel value="DATOS DEL BENEFICIARIO" />
-						</p:row>
-						<p:row>
+						</div>
+						<div class="sg-field">
+							<p:outputLabel for="beneficiario" value="Datos del beneficiario" indicateRequired="false" />
 							<p:inputTextarea rendered="true"
 								onkeyup="this.value=this.value.toUpperCase();"
 								requiredMessage="Los Datos del Beneficiario son Obligatorios"
@@ -1043,42 +958,37 @@
 								queryDelay="750" minQueryLength="4">
 								<p:keyFilter regEx="/[0-9A-Z ]/i" />
 							</p:inputTextarea>
-
-						</p:row>
-
-					</p:panelGrid>
-					<p:panelGrid columns="3"
-						styleClass="col-centered row-centered ui-noborder" layout="tabular">
+						</div>
+					</div>
+					<div class="sg-dlg-pie">
+						<p:commandButton value="Salir" styleClass="ui-button-flat" id="exitRetencion"
+							oncomplete="PF('retencionesDlg').hide();" />
+						<p:commandButton value="Limpiar" styleClass="ui-button-outlined" id="limpiarRetencion"
+							actionListener="#{polizaMantenimientoMB3.limpiarRetenciones}"
+							update=":formReten:numContrato, :formReten:beneficiario, :formReten:iSiva, :formReten:renpolret" />
 						<p:commandButton value="Guardar" id="saveRetencion"
 							actionListener="#{polizaMantenimientoMB3.saveRetenciones}"
 							update=":form1:messagesEdit"
 							oncomplete="PF('retencionesDlg').hide();" />
-						<p:commandButton value="Limpiar" id="limpiarRetencion"
-							actionListener="#{polizaMantenimientoMB3.limpiarRetenciones}"
-							update=":formReten:numContrato, :formReten:beneficiario, :formReten:iSiva, :formReten:renpolret" />
-						<p:commandButton value="Salir" id="exitRetencion"
-							oncomplete="PF('retencionesDlg').hide();" />
-					</p:panelGrid>
-
+					</div>
 				</p:dialog>
 			</h:form>
+
 			<h:form id="formConrfReten">
 				<p:growl id="message" showDetail="true" />
 
-				<p:confirmDialog id="confReten" widgetVar="confReten" global="true"
+				<p:confirmDialog id="confReten" header="Retenciones" message="¿Desea editar las retenciones?" width="380"
+					styleClass="sg-dlg" widgetVar="confReten" global="true"
 					showEffect="fade" hideEffect="fade">
-					<p:outputLabel value="¿Deseas Editar las Retenciones?" />
-					<p:commandButton value="Si" type="button"
+					<p:commandButton value="Sí" type="button"
 						onclick="PF('retencionesDlg').show();PF('confReten').hide();uReten();"
 						styleClass="ui-confirmdialog-yes" icon="pi pi-check"
 						update=":formReten:numContrato, :formReten:beneficiario, :formReten:iSiva, formReten:tippolret, :formReten:mespolret, :formReten:iSiva, :formReten:renpolret" />
 					<p:commandButton value="No" type="button"
-						onclick="PF('confReten').hide();" styleClass="ui-confirmdialog-no"
+						onclick="PF('confReten').hide();" styleClass="ui-confirmdialog-no ui-button-flat"
 						icon="pi pi-times" />
 				</p:confirmDialog>
 			</h:form>
-
-
 
 			<script type="text/javascript">
 			function resetPassMaintenance() {

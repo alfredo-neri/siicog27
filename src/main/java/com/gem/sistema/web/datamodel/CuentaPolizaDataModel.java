@@ -149,7 +149,7 @@ public class CuentaPolizaDataModel extends CustomPagingModel<Cuenta> {
 					cuenta.setCuenta(entry.getValue().toString() + "%");
 				}
 				if (entry.getKey().equalsIgnoreCase("scuenta")) {
-					cuenta.setScuenta(entry.getValue().toString());
+					cuenta.setScuenta(entry.getValue().toString() + "%");
 				}
 				if (entry.getKey().equalsIgnoreCase("sscuenta")) {
 					cuenta.setSscuenta(entry.getValue().toString());

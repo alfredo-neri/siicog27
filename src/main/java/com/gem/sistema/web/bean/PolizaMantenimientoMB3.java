@@ -39,6 +39,7 @@ import jakarta.servlet.http.HttpSession;
 import org.apache.commons.collections4.PredicateUtils;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.time.DateUtils;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.primefaces.component.datatable.DataTable;
 import org.primefaces.PrimeFaces;
@@ -1565,6 +1566,9 @@ public class PolizaMantenimientoMB3 extends AbstractPolizaMantenimiento implemen
 	 */
 	@PostConstruct
 	public void init() {
+		// Consulta de cuentas: @Value se inyecta en el campo y no pasa por setCuentaPolizaDataModel, asi que el
+		// sector quedaba en null y la busqueda fallaba (eq(null)).
+		this.getCuentaPolizaDataModel().setIdSector(this.getUserDetails().getIdSector());
 		this.setbEditPlf(Boolean.FALSE);
 		objectUnlock.registerSession();
 		year = getDataYearSystemService().getYear(this.getUserDetails().getIdSector());
@@ -3109,6 +3113,8 @@ public class PolizaMantenimientoMB3 extends AbstractPolizaMantenimiento implemen
 		if (null == this.polien.getFecpol()) {
 			generateNotificationFront(FacesMessage.SEVERITY_FATAL, MESSAGE_ERROR, "Favor de capturar una fecha valida");
 			PrimeFaces.current().executeScript("errorChangeDate();");
+		} else {
+			this.confirmarCambioFecha();
 		}
 	}
 
@@ -3124,9 +3130,43 @@ public class PolizaMantenimientoMB3 extends AbstractPolizaMantenimiento implemen
 			PrimeFaces.current().executeScript("errorChangeDate();");
 		} else {
 			this.newFecpol = this.polien.getFecpol();
-
+			this.confirmarCambioFecha();
 		}
 		System.out.println("Hello... I am in DateChange");
+	}
+
+	/**
+	 * Al salir del Concepto: pregunta si se guarda solo cuando el texto es distinto del guardado.
+	 */
+	public void conceptoBlur() {
+		if (null == this.polien || null == this.polien.getId()) {
+			return;
+		}
+		Polien guardada = this.getPolienRepository().findById(this.polien.getId()).orElse(null);
+		if (null != guardada
+				&& !normalizaTexto(guardada.getPolclv1()).equals(normalizaTexto(this.polien.getPolclv1()))) {
+			PrimeFaces.current().executeScript("PF('saveConfirmWdt').show();");
+		}
+	}
+
+	/** Sin espacios al final y con un solo tipo de salto de linea: el navegador envia CRLF. */
+	private static String normalizaTexto(String texto) {
+		return StringUtils.stripEnd(StringUtils.defaultString(texto).replace("\r\n", "\n"), null);
+	}
+
+	/**
+	 * Pregunta si se guarda la fecha solo cuando es distinta de la guardada: PrimeFaces tambien lanza
+	 * dateSelect al salir del campo sin haber cambiado nada.
+	 */
+	private void confirmarCambioFecha() {
+		if (null == this.polien.getId()) {
+			return;
+		}
+		Polien guardada = this.getPolienRepository().findById(this.polien.getId()).orElse(null);
+		if (null != guardada && (null == guardada.getFecpol()
+				|| !DateUtils.isSameDay(guardada.getFecpol(), this.polien.getFecpol()))) {
+			PrimeFaces.current().executeScript("PF('saveConfirmDateWdt').show();");
+		}
 	}
 
 	/** The Constant MESSAGE_INFO. */
@@ -3955,9 +3995,26 @@ public class PolizaMantenimientoMB3 extends AbstractPolizaMantenimiento implemen
 	 */
 	public void saveUpdateDate() {
 		Polien toSave = this.getPolienRepository().findById(this.polien.getId()).orElse(null);
-		toSave.setFecpol(this.newFecpol);
-		this.getPolienRepository().save(toSave);
-		generateNotificationFront(SEVERITY_INFO, StringUtils.EMPTY, "Encabezado actualizado");
+		if (null == toSave || null == this.newFecpol) {
+			return;
+		}
+		// mismas reglas que saveUpdate: mes y anio de la fecha iguales a los de la poliza
+		Calendar c = Calendar.getInstance();
+		c.setTime(this.newFecpol);
+		if (c.get(Calendar.MONTH) + 1 != toSave.getMespol().intValue()) {
+			generateNotificationFront(FacesMessage.SEVERITY_FATAL, MESSAGE_ERROR,
+					"El mes de la poliza no es igual al de la fecha");
+			this.polien.setFecpol(toSave.getFecpol());
+		} else if (c.get(Calendar.YEAR) != year.intValue()) {
+			generateNotificationFront(FacesMessage.SEVERITY_FATAL, MESSAGE_ERROR,
+					"El año de la poliza no es igual al de la fecha");
+			this.polien.setFecpol(toSave.getFecpol());
+		} else {
+			toSave.setFecpol(this.newFecpol);
+			this.getPolienRepository().save(toSave);
+			this.polien.setFecpol(this.newFecpol);
+			generateNotificationFront(SEVERITY_INFO, StringUtils.EMPTY, "Encabezado actualizado");
+		}
 	}
 
 	/**
@@ -3965,7 +4022,6 @@ public class PolizaMantenimientoMB3 extends AbstractPolizaMantenimiento implemen
 	 */
 	public void cancelSaveUpdateDate() {
 		this.polien = this.getPolienRepository().findById(this.polien.getId()).orElse(null);
-		;
 	}
 
 	/**
